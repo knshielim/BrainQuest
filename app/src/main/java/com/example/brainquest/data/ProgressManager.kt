@@ -6,10 +6,16 @@ import androidx.core.content.edit
 import com.example.brainquest.R
 
 // Saved progress
-class ProgressManager(context: Context) {
+class ProgressManager(context: Context, email: String? = null) {
 
     private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(AuthManager.progressFileFor(context), Context.MODE_PRIVATE)
+        context.applicationContext.getSharedPreferences(
+            if (email == null) AuthManager.progressFileFor(context) else AuthManager.progressFileForEmail(email),
+            Context.MODE_PRIVATE
+        )
+
+    // Database
+    private val db = DatabaseHelper(context)
 
     // Student profile
     fun hasProfile(): Boolean = prefs.contains(KEY_NAME)
@@ -71,8 +77,19 @@ class ProgressManager(context: Context) {
 
     fun completedLessonCount(subject: Subject): Int {
         val done = completedLessons()
-        return subject.lessons.count { it.id in done }
+        return db.lessonIds(subject.id).count { it in done }
     }
+
+    // Lesson counts
+    fun lessonCount(subjectId: String): Int = db.countLessons(subjectId)
+
+    val totalLessons: Int get() = db.countLessons()
+
+    val totalCompletedLessons: Int
+        get() {
+            val done = completedLessons()
+            return db.lessonIds().count { it in done }
+        }
 
     // Quizzes
     // Best score
@@ -134,8 +151,8 @@ class ProgressManager(context: Context) {
         return listOf(
             Badge("first_quiz", "🎯", R.drawable.badge_first_quiz, "First Steps", "Complete your first quiz", quizzesTaken >= 1),
             Badge("explorer", "🧭", R.drawable.badge_explorer, "Explorer", "Take a quiz in 6 different subjects", subjectsTried >= 6),
-            Badge("bookworm", "📚", R.drawable.badge_bookworm, "Bookworm", "Complete all ${LearningRepository.totalLessons} lessons",
-                completedLessons().size >= LearningRepository.totalLessons),
+            Badge("bookworm", "📚", R.drawable.badge_bookworm, "Bookworm", "Complete all $totalLessons lessons",
+                totalCompletedLessons >= totalLessons),
             Badge("perfect", "💯", R.drawable.badge_perfect, "Perfectionist", "Get 100% in any quiz",
                 LearningRepository.subjects.any { bestScore(it.id) == 100 }),
             Badge("points_1000", "💰", R.drawable.badge_points_1000, "Point Collector", "Earn 1000 points", totalPoints >= 1000),
@@ -187,7 +204,7 @@ class ProgressManager(context: Context) {
         const val MASTERY = 80
         const val LESSON_POINTS = 5
 
-        // Avatars (images in res/drawable)
+        // Avatars
         val AVATARS = listOf(
             "avatar_fox", "avatar_panda", "avatar_owl", "avatar_tiger", "avatar_dolphin",
             "avatar_astronaut", "avatar_music", "avatar_football", "avatar_robot", "avatar_penguin"

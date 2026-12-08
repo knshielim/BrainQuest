@@ -24,9 +24,51 @@ data class Lesson(
     val content: String,
     val keyPoints: List<String>,
     @param:DrawableRes val imageRes: Int,
-    val videoUrl: String, // Video link (not used)
-    val practice: Question
+    val videoUrl: String = "", // Video link (not used)
+    val practice: Question? = null,
+    val imageName: String = "",
+    val createdBy: Long? = null,
+    val authorName: String = "BrainQuest",
+    val exerciseCount: Int = 0
 )
+
+// User
+data class User(
+    val id: Long,
+    val name: String,
+    val email: String,
+    val role: String,
+    val createdAt: Long
+)
+
+// Exercise
+data class Exercise(
+    val id: Long,
+    val lessonId: String,
+    val question: String,
+    val options: List<String>,
+    val answerIndex: Int,
+    val explanation: String
+) {
+    fun toQuestion() = Question(question, options, answerIndex, explanation)
+}
+
+// Class (saved in the classes table)
+data class SchoolClass(
+    val id: Long,
+    val teacherId: Long,
+    val name: String,
+    val createdAt: Long,
+    val studentCount: Int = 0
+)
+
+// Roles
+object Roles {
+    const val STUDENT = "Student"
+    const val TEACHER = "Teacher"
+    const val ADMIN = "Admin"
+    val ALL = listOf(STUDENT, TEACHER, ADMIN)
+}
 
 // Question
 data class Question(

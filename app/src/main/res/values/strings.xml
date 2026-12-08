@@ -127,4 +127,117 @@
     <string name="exit_title">Exit BrainQuest?</string>
     <string name="exit_msg">Are you sure you want to close the app?</string>
     <string name="exit">Exit</string>
+    <!-- Roles -->
+    <string name="choose_role">I am a…</string>
+    <string name="role_student">Student</string>
+    <string name="role_teacher">Teacher</string>
+    <string name="role_admin">Admin</string>
+    <string name="hint_admin_code">Admin code</string>
+
+    <!-- My lessons (user page) -->
+    <string name="menu_my_lessons">My Lessons</string>
+    <string name="available_lessons">Available Lessons</string>
+    <string name="lessons_hint_user">Browse every lesson, or add your own lessons and practice exercises. Tap a lesson you made to update or delete it.</string>
+    <string name="lessons_hint_admin">All lessons in the database. Tap any lesson to update or delete it, or add a new one.</string>
+    <string name="show_all_lessons">All lessons</string>
+    <string name="show_my_lessons">My lessons</string>
+    <string name="no_lessons_yet">No lessons here yet. Tap Add Lesson to create one.</string>
+    <string name="all_subjects">All subjects</string>
+    <string name="add_lesson">Add Lesson</string>
+
+    <!-- Lesson editor -->
+    <string name="title_add_lesson">Add Lesson</string>
+    <string name="title_edit_lesson">Update Lesson</string>
+    <string name="label_subject">Subject</string>
+    <string name="label_picture">Picture</string>
+    <string name="hint_lesson_title">Lesson title</string>
+    <string name="hint_lesson_summary">Short description</string>
+    <string name="hint_lesson_content">Lesson content</string>
+    <string name="content_help">Leave a blank line between points. Each point becomes one flashcard. Start a point with a short label and a colon (e.g. “Bounds: …”) to give the card a heading.</string>
+    <string name="hint_key_points">Key points (one per line)</string>
+    <string name="save_lesson">Save Lesson</string>
+    <string name="delete_lesson">Delete Lesson</string>
+    <string name="practice_exercises">Practice Exercises</string>
+    <string name="exercises_help">The first exercise is the lesson\'s Quick Practice. All exercises are also added to the subject quiz.</string>
+    <string name="no_exercises_yet">No exercises yet.</string>
+    <string name="add_exercise">Add Exercise</string>
+    <string name="lesson_saved">Lesson saved</string>
+    <string name="lesson_added">Lesson added. You can now add practice exercises below.</string>
+    <string name="lesson_deleted">Lesson deleted</string>
+    <string name="delete_lesson_title">Delete this lesson?</string>
+    <string name="delete_lesson_msg">The lesson and all its practice exercises will be removed from the database.</string>
+    <string name="error_required">Please fill this in</string>
+    <string name="delete">Delete</string>
+
+    <!-- Exercise editor -->
+    <string name="title_add_exercise">Add Exercise</string>
+    <string name="title_edit_exercise">Update Exercise</string>
+    <string name="hint_question">Question</string>
+    <string name="hint_option_a">Option A</string>
+    <string name="hint_option_b">Option B</string>
+    <string name="hint_option_c">Option C</string>
+    <string name="hint_option_d">Option D</string>
+    <string name="label_correct_answer">Correct answer</string>
+    <string name="hint_explanation">Explanation (shown after answering)</string>
+    <string name="save_exercise">Save Exercise</string>
+    <string name="delete_exercise">Delete Exercise</string>
+    <string name="exercise_saved">Exercise saved</string>
+    <string name="exercise_deleted">Exercise deleted</string>
+    <string name="delete_exercise_title">Delete this exercise?</string>
+
+    <!-- Admin page -->
+    <string name="admin_title">Admin Page</string>
+    <string name="admin_overview">Overview</string>
+    <string name="admin_users">Users</string>
+    <string name="admin_lessons">Lessons</string>
+    <string name="admin_welcome_sub">Manage users, lessons and practice exercises.</string>
+    <string name="admin_database_summary">Database summary</string>
+    <string name="stat_users">Users</string>
+    <string name="stat_students">Students</string>
+    <string name="stat_teachers">Teachers</string>
+    <string name="stat_admins">Admins</string>
+    <string name="stat_lessons">Lessons</string>
+    <string name="stat_exercises">Exercises</string>
+    <string name="lessons_per_subject">Lessons per subject</string>
+    <string name="manage_users">Manage Users</string>
+    <string name="manage_lessons">Manage Lessons</string>
+    <string name="registered_users">Registered Users</string>
+    <string name="users_hint">Tap a user to update their name or role, or to delete the account.</string>
+    <string name="filter_all">All</string>
+    <string name="edit_user">Update User</string>
+    <string name="save">Save</string>
+    <string name="user_updated">User updated</string>
+    <string name="user_deleted">User deleted</string>
+    <string name="delete_user_title">Delete this user?</string>
+    <string name="delete_user_msg">The account and its saved progress will be deleted. Lessons this user made will stay, shown as made by BrainQuest.</string>
+    <string name="cannot_change_self">You can\'t delete your own account or remove your own admin role.</string>
+    <!-- Teacher page -->
+    <string name="teacher_title">Teacher Page</string>
+    <string name="teacher_classes">Classes</string>
+    <string name="classes_hint">Make a class, enrol your students, then tap a class to check their progress.</string>
+    <string name="no_classes_yet">No classes yet. Tap New Class to make one.</string>
+    <string name="new_class">New Class</string>
+    <string name="hint_class_name">Class name (e.g. Year 10 Science)</string>
+    <string name="class_created">Class created</string>
+    <string name="rename_class">Rename Class</string>
+    <string name="delete_class">Delete Class</string>
+    <string name="delete_class_title">Delete this class?</string>
+    <string name="delete_class_msg">The class and its enrolments are deleted. The students\' accounts and progress are kept.</string>
+    <string name="class_deleted">Class deleted</string>
+    <string name="class_average">Average</string>
+    <string name="lessons_completed">Lessons done</string>
+    <string name="enroll_students">Enrol Students</string>
+    <string name="class_hint">Tap a student to see their scores, lessons and quiz history.</string>
+    <string name="no_students_yet">No students yet. Tap Enrol Students to add them.</string>
+    <string name="choose_students">Choose students to enrol</string>
+    <string name="no_students_to_enroll">Every student is already in this class. New students appear here after they sign up.</string>
+    <string name="enroll">Enrol</string>
+    <string name="scores_by_subject">Scores by subject</string>
+    <string name="recent_quizzes">Recent quizzes</string>
+    <string name="student_no_quizzes">This student hasn\'t taken a quiz yet.</string>
+    <string name="remove_from_class">Remove from Class</string>
+    <string name="remove_student_title">Remove this student from the class?</string>
+    <string name="remove_student_msg">Their account and progress are kept. You can enrol them again later.</string>
+    <string name="remove">Remove</string>
+    <string name="student_removed">Student removed from the class</string>
 </resources>

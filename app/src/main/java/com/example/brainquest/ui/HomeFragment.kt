@@ -38,7 +38,7 @@ class HomeFragment : Fragment() {
         // RecyclerView
         recyclerView = view.findViewById(R.id.recyclerSubjects)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.setHasFixedSize(true)
+        recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
         dataList = arrayListOf<Subject>()
         getData()
 

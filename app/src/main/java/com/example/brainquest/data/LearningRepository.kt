@@ -2,17 +2,7 @@ package com.example.brainquest.data
 
 import com.example.brainquest.R
 
-/**
-The Questions are based on Cambridge IGCSE past papers
- - Mathematics 0580/22, October/November 2023 (Paper 2 Extended)
- - Biology 0610/22, February/March 2023 (Paper 2 Multiple Choice Extended)
- - Chemistry 0620/22, May/June 2023 (Paper 2 Multiple Choice Extended)
- - Physics 0625/22, May/June 2023 (Paper 2 Multiple Choice Extended)
- - Economics 0455/12, May/June 2023 (Paper 1 Multiple Choice)
- - Accounting 0452/12, May/June 2023 (Paper 1 Multiple Choice)
-The other subjects have no multiple-choice papers, so their questions are based on the topics in each subject.
- */
-
+// Learning content
 object LearningRepository {
 
     private fun yt(query: String) = "https://www.youtube.com/results?search_query=" + query.replace(" ", "+")
@@ -24,7 +14,7 @@ object LearningRepository {
     private const val ECONOMICS = "Adapted from Cambridge IGCSE Economics 0455/12, May/June 2023"
     private const val ACCOUNTING = "Adapted from Cambridge IGCSE Accounting 0452/12, May/June 2023"
 
-    // 1. MATHEMATICS
+    // Mathematics
     private val maths = Subject(
         "math", "Mathematics", "IGCSE 0580 · number, algebra and calculus",
         R.color.math, R.color.math_light, R.drawable.ic_calculate,
@@ -95,7 +85,7 @@ object LearningRepository {
         )
     )
 
-    // 2. BIOLOGY
+    // Biology
     private val biology = Subject(
         "biology", "Biology", "IGCSE 0610 · cells, DNA, disease and evolution",
         R.color.biology, R.color.biology_light, R.drawable.ic_biology,
@@ -164,7 +154,7 @@ object LearningRepository {
         )
     )
 
-    // 3. CHEMISTRY
+    // Chemistry
     private val chemistry = Subject(
         "chemistry", "Chemistry", "IGCSE 0620 · atoms, bonding, moles and reactions",
         R.color.chemistry, R.color.chemistry_light, R.drawable.ic_chemistry,
@@ -228,7 +218,7 @@ object LearningRepository {
         )
     )
 
-    // 4. PHYSICS
+    // Physics
     private val physics = Subject(
         "physics", "Physics", "IGCSE 0625 · forces, energy, atoms and space",
         R.color.physics, R.color.physics_light, R.drawable.ic_physics,
@@ -289,7 +279,7 @@ object LearningRepository {
         )
     )
 
-    // 5. COMPUTER SCIENCE
+    // Computer Science
     private val computerScience = Subject(
         "cs", "Computer Science", "IGCSE 0478 · data, logic and algorithms",
         R.color.cs, R.color.cs_light, R.drawable.ic_cs,
@@ -362,7 +352,7 @@ object LearningRepository {
         )
     )
 
-    // 6. ICT
+    // ICT
     private val ict = Subject(
         "ict", "ICT", "IGCSE 0417 · hardware, networks, safety and spreadsheets",
         R.color.ict, R.color.ict_light, R.drawable.ic_ict,
@@ -435,7 +425,7 @@ object LearningRepository {
         )
     )
 
-    // 7. ENGLISH
+    // English
     private val english = Subject(
         "english", "English", "IGCSE 0510 ESL · grammar, register and vocabulary",
         R.color.english, R.color.english_light, R.drawable.ic_book,
@@ -507,7 +497,7 @@ object LearningRepository {
         )
     )
 
-    // 8. BUSINESS
+    // Business
     private val business = Subject(
         "business", "Business", "IGCSE 0450 · organisation, marketing and finance",
         R.color.business, R.color.business_light, R.drawable.ic_business,
@@ -578,7 +568,7 @@ object LearningRepository {
         )
     )
 
-    // 9. ECONOMICS
+    // Economics
     private val economics = Subject(
         "economics", "Economics", "IGCSE 0455 · markets, money and government",
         R.color.economics, R.color.economics_light, R.drawable.ic_economics,
@@ -647,7 +637,7 @@ object LearningRepository {
         )
     )
 
-    // 10. GEOGRAPHY
+    // Geography
     private val geography = Subject(
         "geography", "Geography", "IGCSE 0460 · tectonics and population",
         R.color.geography, R.color.geography_light, R.drawable.ic_globe,
@@ -714,7 +704,7 @@ object LearningRepository {
         )
     )
 
-    // 11. HISTORY
+    // History
     private val history = Subject(
         "history", "History", "IGCSE 0470 · international relations 1919–1989",
         R.color.history, R.color.history_light, R.drawable.ic_history,
@@ -789,7 +779,7 @@ object LearningRepository {
         )
     )
 
-    // 12. ACCOUNTING
+    // Accounting
     private val accounting = Subject(
         "accounting", "Accounting", "IGCSE 0452 · double entry, statements and ratios",
         R.color.accounting, R.color.accounting_light, R.drawable.ic_accounting,
@@ -863,17 +853,13 @@ object LearningRepository {
         )
     )
 
-    // Public API
+    // Get subjects and lessons
     val subjects: List<Subject> = listOf(
         maths, biology, chemistry, physics, computerScience, ict,
         english, business, economics, accounting, geography, history
     )
 
-    val totalLessons: Int get() = subjects.sumOf { it.lessons.size }
-
     fun subject(id: String?): Subject = subjects.firstOrNull { it.id == id } ?: subjects.first()
-
-    fun lesson(id: String?): Lesson? = subjects.flatMap { it.lessons }.firstOrNull { it.id == id }
 
     val funFacts = listOf(
         "Honey never spoils — archaeologists found 3,000-year-old honey that was still edible!",

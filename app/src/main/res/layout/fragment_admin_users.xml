@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Admin users -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="12dp"
+    tools:context=".ui.AdminUsersFragment">
+
+    <!-- Title -->
+    <TextView
+        style="@style/TextAppearance.BrainQuest.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/registered_users" />
+
+    <!-- Description -->
+    <TextView
+        style="@style/TextAppearance.BrainQuest.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/users_hint" />
+
+    <!-- Role filter -->
+    <RadioGroup
+        android:id="@+id/radioFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:checkedButton="@id/radioAllUsers"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/radioAllUsers"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/filter_all" />
+
+        <RadioButton
+            android:id="@+id/radioStudents"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.2"
+            android:text="@string/role_student" />
+
+        <RadioButton
+            android:id="@+id/radioTeachers"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.2"
+            android:text="@string/role_teacher" />
+
+        <RadioButton
+            android:id="@+id/radioAdmins"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.1"
+            android:text="@string/role_admin" />
+    </RadioGroup>
+
+    <!-- Count -->
+    <TextView
+        android:id="@+id/textUserCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        tools:text="3 users" />
+
+    <!-- RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerUsers"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+</LinearLayout>

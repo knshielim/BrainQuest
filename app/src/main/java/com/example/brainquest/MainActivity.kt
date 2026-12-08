@@ -19,6 +19,7 @@ import com.example.brainquest.ui.HomeFragment
 import com.example.brainquest.ui.ProgressFragment
 import com.example.brainquest.ui.RewardsFragment
 import com.example.brainquest.ui.LoginActivity
+import com.example.brainquest.ui.ManageLessonsActivity
 import com.example.brainquest.ui.ProfileActivity
 import com.example.brainquest.ui.shareText
 import com.example.brainquest.ui.openUrl
@@ -107,6 +108,12 @@ class MainActivity : AppCompatActivity() {
             R.id.action_profile -> {
                 // Explicit intent
                 val explicitIntent = Intent(this, ProfileActivity::class.java)
+                startActivity(explicitIntent)
+                return true
+            }
+            R.id.action_my_lessons -> {
+                // Explicit intent
+                val explicitIntent = Intent(this, ManageLessonsActivity::class.java)
                 startActivity(explicitIntent)
                 return true
             }

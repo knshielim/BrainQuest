@@ -13,7 +13,7 @@
         android:theme="@style/Theme.BrainQuest"
         tools:targetApi="31">
 
-        <!-- 1. Splash screen -->
+        <!-- Splash screen -->
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true"
@@ -24,7 +24,7 @@
             </intent-filter>
         </activity>
 
-        <!-- 2. Log in and sign up screens -->
+        <!-- Log in and sign up -->
         <activity
             android:name=".ui.LoginActivity"
             android:exported="false"
@@ -36,44 +36,84 @@
             android:parentActivityName=".ui.LoginActivity"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- 3. Student profile  -->
+        <!-- Profile -->
         <activity
             android:name=".ui.ProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- 4. Home screen -->
+        <!-- Home -->
         <activity
             android:name=".MainActivity"
             android:exported="false"
             android:launchMode="singleTop" />
 
-        <!-- 5. Subject with lesson list -->
+        <!-- Module -->
         <activity
             android:name=".ui.ModuleActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
-        <!-- 6. Lesson -->
+        <!-- Lesson -->
         <activity
             android:name=".ui.LessonActivity"
             android:exported="false"
             android:parentActivityName=".ui.ModuleActivity" />
 
-        <!-- 7. Flashcards -->
+        <!-- Flashcards -->
         <activity
             android:name=".ui.FlashcardActivity"
             android:exported="false"
             android:parentActivityName=".ui.LessonActivity" />
 
-        <!-- 8. Quiz game -->
+        <!-- My Lessons -->
+        <activity
+            android:name=".ui.ManageLessonsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Lesson editor -->
+        <activity
+            android:name=".ui.LessonEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Exercise editor -->
+        <activity
+            android:name=".ui.ExerciseEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Admin page -->
+        <activity
+            android:name=".ui.AdminActivity"
+            android:exported="false" />
+
+        <!-- Teacher page -->
+        <activity
+            android:name=".ui.TeacherActivity"
+            android:exported="false" />
+
+        <!-- Class -->
+        <activity
+            android:name=".ui.ClassActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.TeacherActivity" />
+
+        <!-- Student progress -->
+        <activity
+            android:name=".ui.StudentProgressActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.ClassActivity" />
+
+        <!-- Quiz -->
         <activity
             android:name=".ui.QuizActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
 
-        <!-- 9. Quiz result -->
+        <!-- Result -->
         <activity
             android:name=".ui.ResultActivity"
             android:exported="false" />

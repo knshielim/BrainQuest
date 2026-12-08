@@ -103,7 +103,7 @@ class ProfileActivity : AppCompatActivity() {
 
     // Circle crop
     private fun circleImage(imageRes: Int): RoundedBitmapDrawable {
-        // Load a small copy of the image so 10 avatars use little memory
+        // Small image
         val options = BitmapFactory.Options()
         options.inScaled = false
         options.inJustDecodeBounds = true

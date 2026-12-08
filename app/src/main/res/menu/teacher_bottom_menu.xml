@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teacher bottom menu -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/teacher_classes"
+        android:title="@string/teacher_classes"
+        android:icon="@drawable/ic_class">
+
+    </item>
+    <item
+        android:id="@+id/teacher_lessons"
+        android:title="@string/admin_lessons"
+        android:icon="@drawable/ic_book">
+
+    </item>
+</menu>

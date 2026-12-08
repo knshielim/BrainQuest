@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Admin bottom menu -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/admin_overview"
+        android:title="@string/admin_overview"
+        android:icon="@drawable/ic_dashboard">
+
+    </item>
+    <item
+        android:id="@+id/admin_users"
+        android:title="@string/admin_users"
+        android:icon="@drawable/ic_people">
+
+    </item>
+    <item
+        android:id="@+id/admin_lessons"
+        android:title="@string/admin_lessons"
+        android:icon="@drawable/ic_book">
+
+    </item>
+</menu>

@@ -49,7 +49,7 @@ class RewardsFragment : Fragment() {
         // RecyclerView
         recyclerView = view.findViewById(R.id.recyclerBadges)
         recyclerView.layoutManager = GridLayoutManager(requireContext(), 3)
-        recyclerView.setHasFixedSize(true)
+        recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
         dataList = arrayListOf<Badge>()
         badgeAdapter = BadgeAdapter(dataList) { badge ->
             MaterialAlertDialogBuilder(requireContext())
@@ -102,7 +102,7 @@ class RewardsFragment : Fragment() {
     private fun showCertificate() {
         val certificateView = makeCertificate()
 
-        // Preview image of the A4 certificate
+        // Preview
         val preview = ImageView(requireContext())
         preview.adjustViewBounds = true
         preview.setImageBitmap(certificateBitmap(certificateView))
@@ -122,13 +122,13 @@ class RewardsFragment : Fragment() {
                 )
             }
             .setPositiveButton(R.string.download_pdf) { _, _ ->
-                // Choose where to save the PDF
+                // Save PDF
                 savePdf.launch("BrainQuest_Certificate_${progress.name.replace(" ", "_")}.pdf")
             }
             .show()
     }
 
-    // Certificate layout
+    // A4 certificate
     private fun makeCertificate(): View {
         val certificate = DialogCertificateBinding.inflate(layoutInflater)
         val date = SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date())
@@ -188,6 +188,7 @@ class RewardsFragment : Fragment() {
     }
 
     companion object {
+        // A4 landscape in points
         private const val A4_WIDTH = 842
         private const val A4_HEIGHT = 595
     }

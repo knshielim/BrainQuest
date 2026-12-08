@@ -16,6 +16,7 @@ import com.example.brainquest.ui.starText
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
+// Subject adapter
 class SubjectAdapter(
     private val dataList: ArrayList<Subject>,
     private val progress: ProgressManager,
@@ -32,17 +33,18 @@ class SubjectAdapter(
         val context = holder.itemView.context
         val color = ContextCompat.getColor(context, currentItem.colorRes)
         val done = progress.completedLessonCount(currentItem)
+        val total = progress.lessonCount(currentItem.id)
         val best = progress.bestScore(currentItem.id)
 
         holder.rvIconBg.backgroundTintList = ColorStateList.valueOf(color)
         holder.rvIcon.setImageResource(currentItem.iconRes)
         holder.rvName.text = currentItem.name
         holder.rvDescription.text = currentItem.description
-        holder.rvProgress.max = currentItem.lessons.size
+        holder.rvProgress.max = total
         holder.rvProgress.progress = done
         holder.rvProgress.setIndicatorColor(color)
         holder.rvProgress.trackColor = ContextCompat.getColor(context, currentItem.lightColorRes)
-        holder.rvLessons.text = "$done/${currentItem.lessons.size} lessons"
+        holder.rvLessons.text = "$done/$total lessons"
         holder.rvBest.text = if (best < 0) "Not attempted" else "Best $best% ${starText(progress.bestStars(currentItem.id))}"
         holder.rvCard.setOnClickListener { onSubjectClick(currentItem) }
     }

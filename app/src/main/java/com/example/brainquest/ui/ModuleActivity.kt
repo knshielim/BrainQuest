@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.brainquest.R
 import com.example.brainquest.adapter.LessonAdapter
+import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
 import com.example.brainquest.data.ProgressManager
@@ -57,9 +58,15 @@ class ModuleActivity : AppCompatActivity() {
         // RecyclerView
         recyclerView = findViewById(R.id.recyclerLessons)
         recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.setHasFixedSize(true)
+        recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
         dataList = arrayListOf<Lesson>()
-        getData()
+        lessonAdapter = LessonAdapter(dataList, subject.colorRes, progress.completedLessons()) { lesson ->
+            // Explicit intent
+            val explicitIntent = Intent(this, LessonActivity::class.java)
+            explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
+            startActivity(explicitIntent)
+        }
+        recyclerView.adapter = lessonAdapter
 
         binding.buttonStartQuiz.setOnClickListener {
             // Explicit intent
@@ -69,29 +76,26 @@ class ModuleActivity : AppCompatActivity() {
         }
     }
 
+    // Get lessons
     private fun getData() {
-        for (i in subject.lessons.indices) {
-            dataList.add(subject.lessons[i])
+        dataList.clear()
+        val lessons = DatabaseHelper(this).getLessons(subject.id)
+        for (i in lessons.indices) {
+            dataList.add(lessons[i])
         }
-        lessonAdapter = LessonAdapter(dataList, subject.colorRes, progress.completedLessons()) { lesson ->
-            // Explicit intent
-            val explicitIntent = Intent(this, LessonActivity::class.java)
-            explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
-            startActivity(explicitIntent)
-        }
-        recyclerView.adapter = lessonAdapter
+        lessonAdapter.updateCompleted(progress.completedLessons())
     }
 
     override fun onResume() {
         super.onResume()
+        getData()
         val done = progress.completedLessonCount(subject)
         val best = progress.bestScore(subject.id)
-        binding.progressModule.max = subject.lessons.size
+        binding.progressModule.max = dataList.size
         binding.progressModule.progress = done
-        binding.textModuleProgress.text = "$done / ${subject.lessons.size} lessons completed"
+        binding.textModuleProgress.text = "$done / ${dataList.size} lessons completed"
         binding.textModuleBest.text =
             if (best < 0) "Quiz not attempted" else "Best $best% ${starText(progress.bestStars(subject.id))}"
-        lessonAdapter.updateCompleted(progress.completedLessons())
     }
 
     override fun onSupportNavigateUp(): Boolean {

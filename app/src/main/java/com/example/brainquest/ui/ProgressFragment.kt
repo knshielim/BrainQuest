@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.brainquest.R
 import com.example.brainquest.adapter.HistoryAdapter
+import com.example.brainquest.data.AuthManager
+import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.ProgressManager
 import com.example.brainquest.data.QuizRecord
@@ -40,7 +42,7 @@ class ProgressFragment : Fragment() {
         // RecyclerView
         recyclerView = view.findViewById(R.id.recyclerHistory)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.setHasFixedSize(true)
+        recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
         dataList = arrayListOf<QuizRecord>()
         historyAdapter = HistoryAdapter(dataList)
         recyclerView.adapter = historyAdapter
@@ -67,7 +69,7 @@ class ProgressFragment : Fragment() {
     private fun bindOverview() {
         binding.textQuizzes.text = progress.quizzesTaken.toString()
         binding.textAverage.text = "${progress.averageScore}%"
-        binding.textLessonsDone.text = "${progress.completedLessons().size}/${LearningRepository.totalLessons}"
+        binding.textLessonsDone.text = "${progress.totalCompletedLessons}/${progress.totalLessons}"
         binding.textTotalPoints.text = progress.totalPoints.toString()
     }
 
@@ -82,7 +84,7 @@ class ProgressFragment : Fragment() {
             row.imageIcon.setImageResource(subject.iconRes)
             row.textName.text = subject.name
             row.textDetail.text = "${progress.attempts(subject.id)} attempts • " +
-                    "${progress.completedLessonCount(subject)}/${subject.lessons.size} lessons"
+                    "${progress.completedLessonCount(subject)}/${progress.lessonCount(subject.id)} lessons"
             row.textScore.text = if (best < 0) "–" else "$best%"
             row.textStars.text = starText(progress.bestStars(subject.id))
             row.progressScore.max = 100
@@ -119,7 +121,12 @@ class ProgressFragment : Fragment() {
                 lines += "🧭 Not tried yet: ${notTried.joinToString { it.name }}"
             }
         }
-        val remaining = LearningRepository.totalLessons - progress.completedLessons().size
+        // My classes
+        AuthManager(requireContext()).currentUserId?.let { id ->
+            val classes = DatabaseHelper(requireContext()).getClassNamesForStudent(id)
+            if (classes.isNotEmpty()) lines += "🏫 My class: ${classes.joinToString()}"
+        }
+        val remaining = progress.totalLessons - progress.totalCompletedLessons
         if (remaining > 0) lines += "📖 $remaining lesson(s) left to complete."
         binding.textAnalysis.text = lines.joinToString("\n")
     }

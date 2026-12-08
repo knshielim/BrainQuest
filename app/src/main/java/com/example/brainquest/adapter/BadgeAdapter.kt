@@ -18,7 +18,7 @@ class BadgeAdapter(
     private val onBadgeClick: (Badge) -> Unit
 ) : RecyclerView.Adapter<BadgeAdapter.ViewHolderClass>() {
 
-    // Grey filter for locked badges
+    // Grey filter
     private val greyFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolderClass {
@@ -31,7 +31,7 @@ class BadgeAdapter(
 
         holder.rvImage.setImageResource(currentItem.imageRes)
         holder.rvTitle.text = currentItem.title
-        // Locked badges are faded and grey
+        // Locked badge
         holder.rvImage.alpha = if (currentItem.unlocked) 1f else 0.35f
         holder.rvImage.colorFilter = if (currentItem.unlocked) null else greyFilter
         holder.rvTitle.alpha = if (currentItem.unlocked) 1f else 0.5f

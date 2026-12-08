@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.R
+import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
 import com.example.brainquest.data.ProgressManager
@@ -37,7 +38,7 @@ class LessonActivity : AppCompatActivity() {
         }
 
         progress = ProgressManager(this)
-        val found = LearningRepository.lesson(intent.getStringExtra(Extras.LESSON_ID))
+        val found = DatabaseHelper(this).getLesson(intent.getStringExtra(Extras.LESSON_ID))
         if (found == null) {
             finish()
             return
@@ -86,6 +87,12 @@ class LessonActivity : AppCompatActivity() {
 
     private fun setUpPractice() {
         val question = lesson.practice
+        if (question == null) {
+            // No exercise
+            binding.cardPractice.visibility = View.GONE
+            completeLesson()
+            return
+        }
         binding.textPracticeQuestion.text = question.text
         question.options.forEachIndexed { index, option ->
             val button = layoutInflater.inflate(R.layout.item_option_button, binding.containerOptions, false) as MaterialButton
@@ -97,7 +104,7 @@ class LessonActivity : AppCompatActivity() {
     }
 
     private fun checkAnswer(index: Int, button: MaterialButton) {
-        val question = lesson.practice
+        val question = lesson.practice ?: return
         if (index == question.answerIndex) {
             styleOption(button, R.color.correct, R.color.correct_light)
             optionButtons.forEach { it.isEnabled = false }
@@ -105,15 +112,20 @@ class LessonActivity : AppCompatActivity() {
             button.isClickable = false
             showFeedback("🎉 Correct! ${question.explanation}", R.color.correct_light)
 
-            if (progress.markLessonCompleted(lesson.id)) {
-                progress.addPoints(ProgressManager.LESSON_POINTS)
-                Toast.makeText(this, "Lesson completed! +${ProgressManager.LESSON_POINTS} points", Toast.LENGTH_SHORT).show()
-                updateCompletedBadge()
-            }
+            completeLesson()
         } else {
             styleOption(button, R.color.wrong, R.color.wrong_light)
             button.isEnabled = false
             showFeedback("❌ Not quite — try again! Hint: read the key points above.", R.color.wrong_light)
+        }
+    }
+
+    // Complete lesson
+    private fun completeLesson() {
+        if (progress.markLessonCompleted(lesson.id)) {
+            progress.addPoints(ProgressManager.LESSON_POINTS)
+            Toast.makeText(this, "Lesson completed! +${ProgressManager.LESSON_POINTS} points", Toast.LENGTH_SHORT).show()
+            updateCompletedBadge()
         }
     }
 

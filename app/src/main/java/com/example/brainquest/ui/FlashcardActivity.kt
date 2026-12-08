@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.R
+import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
 import com.example.brainquest.databinding.ActivityFlashcardBinding
@@ -47,7 +48,7 @@ class FlashcardActivity : AppCompatActivity() {
             insets
         }
 
-        val found = LearningRepository.lesson(intent.getStringExtra(Extras.LESSON_ID))
+        val found = DatabaseHelper(this).getLesson(intent.getStringExtra(Extras.LESSON_ID))
         if (found == null) {
             finish()
             return
@@ -79,6 +80,7 @@ class FlashcardActivity : AppCompatActivity() {
             explicitIntent.putExtra(Extras.SUBJECT_ID, lesson.subjectId)
             startActivity(explicitIntent)
         }
+        // Back button
         binding.buttonBack.setOnClickListener { finish() }
 
         showCard(0)
@@ -146,6 +148,7 @@ class FlashcardActivity : AppCompatActivity() {
         container.addView(pagerButton("›", enabled = currentCard < cards.size - 1, selected = false) { showCard(currentCard + 1) })
     }
 
+    // Page numbers to show
     private fun pageNumbers(total: Int, current: Int): List<Int?> {
         if (total <= 8) return (0 until total).toList()
         val shown = (listOf(0, total - 1) + (current - 1..current + 1)).filter { it in 0 until total }.toSortedSet()
