@@ -70,4 +70,3 @@
             app:tint="@color/text_secondary" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
-s

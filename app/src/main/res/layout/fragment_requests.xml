@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Access requests -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="12dp"
+    tools:context=".ui.RequestsFragment">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/textRequestsTitle"
+        style="@style/TextAppearance.BrainQuest.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="Lesson access requests" />
+
+    <!-- Description -->
+    <TextView
+        style="@style/TextAppearance.BrainQuest.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/requests_hint" />
+
+    <!-- Count -->
+    <TextView
+        android:id="@+id/textRequestCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        tools:text="2 pending" />
+
+    <!-- Empty message -->
+    <TextView
+        android:id="@+id/textNoRequests"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="@string/no_requests"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone" />
+
+    <!-- RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerRequests"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+</LinearLayout>
