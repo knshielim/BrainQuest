@@ -7,6 +7,8 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,6 +21,8 @@ import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.Exercise
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
+import com.example.brainquest.data.Roles
+import com.example.brainquest.data.SchoolClass
 import com.example.brainquest.databinding.ActivityLessonEditorBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -30,8 +34,26 @@ class LessonEditorActivity : AppCompatActivity() {
     private lateinit var auth: AuthManager
     private var lesson: Lesson? = null
 
-    // Pictures
-    private lateinit var pictureNames: List<String>
+    // Picture: built-in picture name, or an uploaded picture
+    private var pictureName = ""
+    private var uploadedPath: String? = null
+
+    // Teacher's classes (first choice = all classes)
+    private var classes = listOf<SchoolClass>()
+
+    // Pick a picture from the gallery
+    private val pickPicture = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val path = saveLessonImage(uri)
+            if (path == null) {
+                Toast.makeText(this, R.string.picture_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                uploadedPath = path
+                showPicture()
+                Toast.makeText(this, R.string.picture_uploaded, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var dataList: ArrayList<Exercise>
@@ -66,12 +88,17 @@ class LessonEditorActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         setUpSubjectSpinner()
-        setUpPictureSpinner()
+        setUpClassSpinner()
+
+        // Upload button
+        binding.buttonUploadPicture.setOnClickListener {
+            pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
 
         // RecyclerView
         recyclerView = findViewById(R.id.recyclerExercises)
         recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.setHasFixedSize(true)
+        recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
         dataList = arrayListOf<Exercise>()
         exerciseAdapter = ExerciseAdapter(dataList) { exercise ->
             // Explicit intent
@@ -111,41 +138,63 @@ class LessonEditorActivity : AppCompatActivity() {
 
         binding.spinnerSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                // Default picture
-                if (lesson == null) {
-                    val firstPicture = LearningRepository.subjects[position].lessons.firstOrNull()?.imageRes
-                    if (firstPicture != null) {
-                        val pictureIndex = pictureNames.indexOf(resources.getResourceEntryName(firstPicture))
-                        if (pictureIndex >= 0) binding.spinnerPicture.setSelection(pictureIndex)
-                    }
+                // Default picture: the subject's picture
+                if (uploadedPath == null && (lesson == null || lesson?.subjectId != LearningRepository.subjects[position].id)) {
+                    pictureName = subjectPicture(position)
                 }
+                showPicture()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
     }
 
-    // Picture dropdown
-    private fun setUpPictureSpinner() {
-        pictureNames = LearningRepository.subjects.flatMap { it.lessons }
-            .map { resources.getResourceEntryName(it.imageRes) }.distinct()
-        val labels = pictureNames.map { name ->
-            name.removePrefix("ill_").replace("_", " ").replaceFirstChar { it.uppercase() }
+    // Subject's picture
+    private fun subjectPicture(position: Int): String {
+        val res = LearningRepository.subjects[position].lessons.firstOrNull()?.imageRes ?: return ""
+        return resources.getResourceEntryName(res)
+    }
+
+    // Show the picture
+    private fun showPicture() {
+        val upload = uploadedPath
+        if (upload != null) {
+            binding.imagePreview.setImageBitmap(loadSmallBitmap(upload))
+            binding.textPictureHint.setText(R.string.picture_own)
+        } else {
+            binding.imagePreview.setImageResource(db.imageFor(pictureName))
+            binding.textPictureHint.setText(R.string.picture_hint)
         }
-        binding.spinnerPicture.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
-        binding.spinnerPicture.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                binding.imagePreview.setImageResource(db.imageFor(pictureNames[position]))
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
+    }
+
+    // Class dropdown (teachers only)
+    private fun setUpClassSpinner() {
+        val user = auth.currentUser
+        val teacherId = if (user?.role == Roles.TEACHER) user.id else lesson?.takeIf { it.authorRole == Roles.TEACHER }?.createdBy
+        if (teacherId == null) return
+        classes = db.getClasses(teacherId)
+        val names = listOf(getString(R.string.all_my_classes)) + classes.map { it.name }
+        binding.spinnerClass.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+        binding.sectionClass.visibility = View.VISIBLE
+    }
+
+    private fun selectedClassId(): Long? {
+        if (binding.sectionClass.visibility != View.VISIBLE) return lesson?.classId
+        val position = binding.spinnerClass.selectedItemPosition
+        return if (position <= 0) null else classes[position - 1].id
     }
 
     // Fill form
     private fun fillForm(current: Lesson) {
         val subjectIndex = LearningRepository.subjects.indexOfFirst { it.id == current.subjectId }
         if (subjectIndex >= 0) binding.spinnerSubject.setSelection(subjectIndex)
-        val pictureIndex = pictureNames.indexOf(current.imageName)
-        if (pictureIndex >= 0) binding.spinnerPicture.setSelection(pictureIndex)
+        if (current.isUploadedImage) {
+            uploadedPath = current.uploadedImagePath
+        } else {
+            pictureName = current.imageName
+        }
+        showPicture()
+        val classIndex = classes.indexOfFirst { it.id == current.classId }
+        if (classIndex >= 0) binding.spinnerClass.setSelection(classIndex + 1)
         binding.editTitle.setText(current.title)
         binding.editSummary.setText(current.summary)
         binding.editContent.setText(current.content)
@@ -186,7 +235,9 @@ class LessonEditorActivity : AppCompatActivity() {
         if (title.isEmpty() || content.isEmpty()) return
 
         val subjectId = LearningRepository.subjects[binding.spinnerSubject.selectedItemPosition].id
-        val imageName = pictureNames[binding.spinnerPicture.selectedItemPosition]
+        val upload = uploadedPath
+        val imageName = if (upload != null) Lesson.UPLOAD_PREFIX + upload else pictureName
+        val classId = selectedClassId()
         val current = lesson
 
         if (current == null) {
@@ -194,7 +245,7 @@ class LessonEditorActivity : AppCompatActivity() {
             val newLesson = Lesson(
                 id = "lesson_" + System.currentTimeMillis(),
                 subjectId = subjectId, title = title, summary = summary, content = content,
-                keyPoints = keyPoints, imageRes = 0, createdBy = auth.currentUserId
+                keyPoints = keyPoints, imageRes = 0, createdBy = auth.currentUserId, classId = classId
             )
             if (db.addLesson(newLesson, imageName, auth.currentUserId)) {
                 Toast.makeText(this, R.string.lesson_added, Toast.LENGTH_LONG).show()
@@ -204,7 +255,10 @@ class LessonEditorActivity : AppCompatActivity() {
             }
         } else {
             // Update lesson
-            val updated = current.copy(subjectId = subjectId, title = title, summary = summary, content = content, keyPoints = keyPoints)
+            val updated = current.copy(
+                subjectId = subjectId, title = title, summary = summary, content = content,
+                keyPoints = keyPoints, classId = classId
+            )
             if (db.updateLesson(updated, imageName)) {
                 Toast.makeText(this, R.string.lesson_saved, Toast.LENGTH_SHORT).show()
                 finish()

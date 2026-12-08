@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.brainquest.R
 import com.example.brainquest.adapter.LessonAdapter
+import com.example.brainquest.data.AuthManager
 import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
@@ -61,10 +62,15 @@ class ModuleActivity : AppCompatActivity() {
         recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
         dataList = arrayListOf<Lesson>()
         lessonAdapter = LessonAdapter(dataList, subject.colorRes, progress.completedLessons()) { lesson ->
-            // Explicit intent
-            val explicitIntent = Intent(this, LessonActivity::class.java)
-            explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
-            startActivity(explicitIntent)
+            if (lesson.locked) {
+                // Locked: ask the teacher for access
+                showLockedLessonDialog(lesson) { getData() }
+            } else {
+                // Explicit intent
+                val explicitIntent = Intent(this, LessonActivity::class.java)
+                explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
+                startActivity(explicitIntent)
+            }
         }
         recyclerView.adapter = lessonAdapter
 
@@ -79,7 +85,7 @@ class ModuleActivity : AppCompatActivity() {
     // Get lessons
     private fun getData() {
         dataList.clear()
-        val lessons = DatabaseHelper(this).getLessons(subject.id)
+        val lessons = DatabaseHelper(this).getLessons(subject.id, viewer = AuthManager(this).currentUser)
         for (i in lessons.indices) {
             dataList.add(lessons[i])
         }

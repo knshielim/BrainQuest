@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.brainquest.R
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
+import com.example.brainquest.ui.showLessonImage
 import com.google.android.material.card.MaterialCardView
 
 // Lesson adapter
@@ -27,12 +28,20 @@ class ManageLessonAdapter(
         val currentItem = dataList[position]
         val exercises = if (currentItem.exerciseCount == 1) "1 exercise" else "${currentItem.exerciseCount} exercises"
 
-        holder.rvImage.setImageResource(currentItem.imageRes)
+        holder.rvImage.showLessonImage(currentItem)
         holder.rvSubject.text = LearningRepository.subject(currentItem.subjectId).name.uppercase()
         holder.rvTitle.text = currentItem.title
         holder.rvInfo.text = "by ${currentItem.authorName} • $exercises"
         // Edit icon
-        holder.rvAction.setImageResource(if (canEdit(currentItem)) R.drawable.ic_edit else R.drawable.ic_chevron_right)
+        holder.rvAction.setImageResource(
+            when {
+                canEdit(currentItem) -> R.drawable.ic_edit
+                currentItem.locked -> R.drawable.ic_lock
+                else -> R.drawable.ic_chevron_right
+            }
+        )
+        // Locked lesson
+        holder.rvCard.alpha = if (currentItem.locked) 0.55f else 1f
         holder.rvCard.setOnClickListener { onLessonClick(currentItem) }
     }
 

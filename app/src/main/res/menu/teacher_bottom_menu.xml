@@ -13,4 +13,16 @@
         android:icon="@drawable/ic_book">
 
     </item>
+    <item
+        android:id="@+id/teacher_requests"
+        android:title="@string/teacher_requests"
+        android:icon="@drawable/ic_lock">
+
+    </item>
+    <item
+        android:id="@+id/teacher_messages"
+        android:title="@string/teacher_messages"
+        android:icon="@drawable/ic_email">
+
+    </item>
 </menu>

@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -65,6 +66,11 @@ class LessonListFragment : Fragment() {
         recyclerView.setHasFixedSize(true)
         dataList = arrayListOf<Lesson>()
         lessonAdapter = ManageLessonAdapter(dataList, { lesson -> canEdit(lesson) }) { lesson ->
+            if (lesson.locked) {
+                // Locked: ask the teacher for access
+                (requireActivity() as AppCompatActivity).showLockedLessonDialog(lesson) { getData() }
+                return@ManageLessonAdapter
+            }
             // Explicit intent
             val target = if (canEdit(lesson)) LessonEditorActivity::class.java else LessonActivity::class.java
             val explicitIntent = Intent(requireContext(), target)
@@ -98,7 +104,9 @@ class LessonListFragment : Fragment() {
     private fun getData() {
         if (_binding == null) return
         val onlyMine = !adminMode && binding.radioShow.checkedRadioButtonId == R.id.radioMine
-        val lessons = db.getLessons(selectedSubjectId(), if (onlyMine) (userId ?: -1L) else null)
+        // Admins see every lesson; others see only the lessons they are allowed to
+        val viewer = if (adminMode) null else AuthManager(requireContext()).currentUser
+        val lessons = db.getLessons(selectedSubjectId(), if (onlyMine) (userId ?: -1L) else null, viewer)
         dataList.clear()
         for (i in lessons.indices) {
             dataList.add(lessons[i])

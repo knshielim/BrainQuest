@@ -29,7 +29,8 @@ class AdminActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            // Bottom navigation fills the bottom edge itself
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
 
@@ -59,6 +60,10 @@ class AdminActivity : AppCompatActivity() {
                 }
                 R.id.admin_lessons -> {
                     replaceFragment(LessonListFragment.newInstance(adminMode = true))
+                    true
+                }
+                R.id.admin_feedback -> {
+                    replaceFragment(MessagesFragment.newInstance(null))
                     true
                 }
                 else -> false

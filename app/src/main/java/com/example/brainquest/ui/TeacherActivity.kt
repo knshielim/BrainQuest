@@ -30,7 +30,8 @@ class TeacherActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            // Bottom navigation fills the bottom edge itself
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
 
@@ -58,6 +59,14 @@ class TeacherActivity : AppCompatActivity() {
                     replaceFragment(LessonListFragment.newInstance(adminMode = false))
                     true
                 }
+                R.id.teacher_requests -> {
+                    replaceFragment(RequestsFragment())
+                    true
+                }
+                R.id.teacher_messages -> {
+                    replaceFragment(MessagesFragment.newInstance(auth.currentUserId))
+                    true
+                }
                 else -> false
             }
         }
@@ -81,15 +90,45 @@ class TeacherActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction().replace(R.id.frame_container, fragment).commit()
     }
 
-    // Options menu
+    // Options menu (same menu as the student page)
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.teacher_menu, menu)
+        menuInflater.inflate(R.menu.main, menu)
+        // Student-only items
+        menu?.findItem(R.id.action_profile)?.isVisible = false
+        menu?.findItem(R.id.action_my_lessons)?.isVisible = false
+        menu?.findItem(R.id.action_reset)?.isVisible = false
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_teacher_logout -> {
+            R.id.action_share -> {
+                // Implicit intent
+                shareText(
+                    getString(R.string.app_name),
+                    "I'm teaching Cambridge IGCSE lessons on BrainQuest. Join my class! 🧠"
+                )
+                return true
+            }
+            R.id.action_help -> {
+                // Implicit intent
+                openUrl("https://www.khanacademy.org/")
+                return true
+            }
+            R.id.action_contact -> {
+                // Feedback to the admin
+                showMessageDialog(getString(R.string.send_feedback), getString(R.string.feedback_hint), null, null)
+                return true
+            }
+            R.id.action_about -> {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.about_title)
+                    .setMessage(R.string.about_msg)
+                    .setPositiveButton(R.string.close, null)
+                    .show()
+                return true
+            }
+            R.id.action_logout -> {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.logout_title)
                     .setNegativeButton(R.string.cancel, null)
@@ -100,11 +139,12 @@ class TeacherActivity : AppCompatActivity() {
                     .show()
                 return true
             }
-            R.id.action_teacher_about -> {
+            R.id.action_exit -> {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.about_title)
-                    .setMessage(R.string.about_msg)
-                    .setPositiveButton(R.string.close, null)
+                    .setTitle(R.string.exit_title)
+                    .setMessage(R.string.exit_msg)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.exit) { _, _ -> finishAffinity() }
                     .show()
                 return true
             }

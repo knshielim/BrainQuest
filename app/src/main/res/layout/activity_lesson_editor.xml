@@ -43,6 +43,39 @@
                 android:backgroundTint="@color/surface"
                 android:paddingHorizontal="8dp" />
 
+            <!-- Class -->
+            <LinearLayout
+                android:id="@+id/sectionClass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    style="@style/TextAppearance.BrainQuest.Section"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/label_class" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/class_visibility_help"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerClass"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_rounded"
+                    android:backgroundTint="@color/surface"
+                    android:paddingHorizontal="8dp" />
+            </LinearLayout>
+
             <!-- Illustration -->
             <TextView
                 style="@style/TextAppearance.BrainQuest.Section"
@@ -60,23 +93,37 @@
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imagePreview"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
                     android:contentDescription="@null"
                     android:scaleType="centerCrop"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.BrainQuest.Rounded"
                     tools:src="@drawable/ill_maths_number" />
 
-                <Spinner
-                    android:id="@+id/spinnerPicture"
+                <!-- Description -->
+                <TextView
+                    android:id="@+id/textPictureHint"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_rounded"
-                    android:backgroundTint="@color/surface"
-                    android:paddingHorizontal="8dp" />
+                    android:text="@string/picture_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
             </LinearLayout>
+
+            <!-- Upload button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonUploadPicture"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/upload_picture"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="textStart"
+                app:iconTint="@color/primary" />
 
             <!-- Title box -->
             <com.google.android.material.textfield.TextInputLayout

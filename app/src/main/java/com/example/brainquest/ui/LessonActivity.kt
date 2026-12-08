@@ -11,7 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.R
+import com.example.brainquest.data.AuthManager
 import com.example.brainquest.data.DatabaseHelper
+import com.example.brainquest.data.Roles
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
 import com.example.brainquest.data.ProgressManager
@@ -44,6 +46,12 @@ class LessonActivity : AppCompatActivity() {
             return
         }
         lesson = found
+        // Locked: ask the teacher for access
+        val db = DatabaseHelper(this)
+        if (!db.canOpenLesson(lesson.id, AuthManager(this).currentUser)) {
+            showLockedLessonDialog(lesson) { finish() }
+            return
+        }
         val subject = LearningRepository.subject(lesson.subjectId)
 
         setSupportActionBar(binding.appBarMain.toolbar)
@@ -51,7 +59,7 @@ class LessonActivity : AppCompatActivity() {
         supportActionBar?.subtitle = subject.name
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        binding.imageLesson.setImageResource(lesson.imageRes)
+        binding.imageLesson.showLessonImage(lesson)
         binding.textTitle.text = lesson.title
         binding.textSummary.text = lesson.summary
         binding.textKeyPoints.text = lesson.keyPoints.joinToString("\n") { "✔  $it" }
@@ -78,6 +86,26 @@ class LessonActivity : AppCompatActivity() {
         }
 
         setUpPractice()
+        setUpContact()
+    }
+
+    // Ask the teacher (teacher's lessons) or send feedback to the admin (other lessons)
+    private fun setUpContact() {
+        val me = AuthManager(this).currentUserId
+        if (lesson.createdBy != null && lesson.createdBy == me) {
+            binding.buttonContact.visibility = View.GONE
+            return
+        }
+        if (lesson.authorRole == Roles.TEACHER) {
+            binding.buttonContact.text = "Ask ${lesson.authorName}"
+            binding.buttonContact.setOnClickListener {
+                showMessageDialog("Ask ${lesson.authorName}", getString(R.string.ask_teacher_hint), lesson.id, lesson.createdBy)
+            }
+        } else {
+            binding.buttonContact.setOnClickListener {
+                showMessageDialog(getString(R.string.send_feedback), getString(R.string.feedback_hint), lesson.id, null)
+            }
+        }
     }
 
     private fun updateCompletedBadge() {

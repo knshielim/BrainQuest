@@ -29,7 +29,52 @@ data class Lesson(
     val imageName: String = "",
     val createdBy: Long? = null,
     val authorName: String = "BrainQuest",
-    val exerciseCount: Int = 0
+    val exerciseCount: Int = 0,
+    val classId: Long? = null,
+    val authorRole: String = "",
+    val locked: Boolean = false,
+    val requestStatus: String? = null
+) {
+    // Uploaded picture saved on the phone
+    val isUploadedImage: Boolean get() = imageName.startsWith(UPLOAD_PREFIX)
+    val uploadedImagePath: String get() = imageName.removePrefix(UPLOAD_PREFIX)
+
+    companion object {
+        const val UPLOAD_PREFIX = "file:"
+    }
+}
+
+// Access request (saved in the access_requests table)
+data class AccessRequest(
+    val id: Long,
+    val lessonId: String,
+    val lessonTitle: String,
+    val studentId: Long,
+    val studentName: String,
+    val studentEmail: String,
+    val status: String,
+    val requestedAt: Long
+)
+
+// Request status
+object RequestStatus {
+    const val PENDING = "Pending"
+    const val APPROVED = "Approved"
+    const val DECLINED = "Declined"
+}
+
+// Message (saved in the messages table)
+data class Message(
+    val id: Long,
+    val senderId: Long,
+    val senderName: String,
+    val senderEmail: String,
+    val lessonId: String?,
+    val lessonTitle: String?,
+    val recipientId: Long?,
+    val body: String,
+    val createdAt: Long,
+    val isRead: Boolean
 )
 
 // User

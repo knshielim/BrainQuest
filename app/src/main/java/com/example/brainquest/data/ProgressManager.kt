@@ -17,6 +17,12 @@ class ProgressManager(context: Context, email: String? = null) {
     // Database
     private val db = DatabaseHelper(context)
 
+    // Whose lessons to count (students only count lessons they can see)
+    private val viewer: User? by lazy {
+        val mail = email ?: AuthManager(context).currentEmail
+        if (mail == null) null else db.getUserByEmail(mail)
+    }
+
     // Student profile
     fun hasProfile(): Boolean = prefs.contains(KEY_NAME)
 
@@ -77,18 +83,18 @@ class ProgressManager(context: Context, email: String? = null) {
 
     fun completedLessonCount(subject: Subject): Int {
         val done = completedLessons()
-        return db.lessonIds(subject.id).count { it in done }
+        return db.lessonIds(subject.id, viewer).count { it in done }
     }
 
     // Lesson counts
-    fun lessonCount(subjectId: String): Int = db.countLessons(subjectId)
+    fun lessonCount(subjectId: String): Int = db.countLessons(subjectId, viewer)
 
-    val totalLessons: Int get() = db.countLessons()
+    val totalLessons: Int get() = db.countLessons(viewer = viewer)
 
     val totalCompletedLessons: Int
         get() {
             val done = completedLessons()
-            return db.lessonIds().count { it in done }
+            return db.lessonIds(viewer = viewer).count { it in done }
         }
 
     // Quizzes

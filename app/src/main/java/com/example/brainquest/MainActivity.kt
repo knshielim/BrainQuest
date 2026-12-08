@@ -23,7 +23,7 @@ import com.example.brainquest.ui.ManageLessonsActivity
 import com.example.brainquest.ui.ProfileActivity
 import com.example.brainquest.ui.shareText
 import com.example.brainquest.ui.openUrl
-import com.example.brainquest.ui.sendEmail
+import com.example.brainquest.ui.showMessageDialog
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -41,7 +41,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            // Bottom navigation fills the bottom edge itself
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
 
@@ -132,12 +133,8 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
             R.id.action_contact -> {
-                // Implicit intent
-                sendEmail(
-                    "teacher@school.edu.my",
-                    "BrainQuest – Question from ${progress.name}",
-                    "Hello Teacher,\n\nI have a question about my BrainQuest lessons:\n\n\nFrom: ${progress.name} (${progress.form}, ${progress.school})"
-                )
+                // Feedback to the admin
+                showMessageDialog(getString(R.string.send_feedback), getString(R.string.feedback_hint), null, null)
                 return true
             }
             R.id.action_about -> {

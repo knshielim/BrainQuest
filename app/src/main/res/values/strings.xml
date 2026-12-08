@@ -49,7 +49,7 @@
     <string name="menu_profile">My Profile</string>
     <string name="menu_share">Share App</string>
     <string name="menu_help">Online Learning Resources</string>
-    <string name="menu_contact">Contact Teacher</string>
+    <string name="menu_contact">Send Feedback</string>
     <string name="menu_about">About BrainQuest</string>
     <string name="menu_reset">Reset Progress</string>
     <string name="menu_exit">Exit</string>
@@ -150,6 +150,14 @@
     <string name="title_edit_lesson">Update Lesson</string>
     <string name="label_subject">Subject</string>
     <string name="label_picture">Picture</string>
+    <string name="upload_picture">Upload Picture from Gallery</string>
+    <string name="picture_hint">The lesson uses its subject\'s picture until you upload your own.</string>
+    <string name="picture_own">Your uploaded picture</string>
+    <string name="picture_uploaded">Picture uploaded</string>
+    <string name="picture_failed">Could not load that picture</string>
+    <string name="label_class">Class</string>
+    <string name="class_visibility_help">Only students enrolled in this class can see the lesson.</string>
+    <string name="all_my_classes">All my classes</string>
     <string name="hint_lesson_title">Lesson title</string>
     <string name="hint_lesson_summary">Short description</string>
     <string name="hint_lesson_content">Lesson content</string>
@@ -198,6 +206,9 @@
     <string name="stat_admins">Admins</string>
     <string name="stat_lessons">Lessons</string>
     <string name="stat_exercises">Exercises</string>
+    <string name="stat_classes">Classes</string>
+    <string name="stat_feedback">New feedback</string>
+    <string name="stat_requests">Requests</string>
     <string name="lessons_per_subject">Lessons per subject</string>
     <string name="manage_users">Manage Users</string>
     <string name="manage_lessons">Manage Lessons</string>
@@ -211,6 +222,34 @@
     <string name="delete_user_title">Delete this user?</string>
     <string name="delete_user_msg">The account and its saved progress will be deleted. Lessons this user made will stay, shown as made by BrainQuest.</string>
     <string name="cannot_change_self">You can\'t delete your own account or remove your own admin role.</string>
+    <!-- Messages -->
+    <string name="send_feedback">Send Feedback to BrainQuest</string>
+    <string name="feedback_hint">Spotted a mistake or have an idea? The admin team will read it.</string>
+    <string name="ask_teacher_hint">Your teacher will see this in their Messages tab.</string>
+    <string name="hint_message">Your message</string>
+    <string name="send">Send</string>
+    <string name="message_sent">Message sent</string>
+    <string name="teacher_messages">Messages</string>
+    <string name="admin_feedback">Feedback</string>
+    <string name="messages_title">Questions from students</string>
+    <string name="feedback_title">Feedback from users</string>
+    <string name="messages_hint">Tap a message to read it, reply by e-mail or delete it.</string>
+    <string name="no_messages">No messages yet.</string>
+    <string name="reply_by_email">Reply by E-mail</string>
+    <string name="message_deleted">Message deleted</string>
+    <string name="general_feedback">General feedback</string>
+
+    <!-- Access requests -->
+    <string name="request_access">Request Access</string>
+    <string name="request_sent">Request sent to the teacher</string>
+    <string name="teacher_requests">Requests</string>
+    <string name="requests_title">Lesson access requests</string>
+    <string name="requests_hint">Students who are not in your class can ask to open your lessons. Tap a request to approve, decline or remove it.</string>
+    <string name="no_requests">No requests yet.</string>
+    <string name="approve">Approve</string>
+    <string name="decline">Decline</string>
+    <string name="request_updated">Request updated</string>
+
     <!-- Teacher page -->
     <string name="teacher_title">Teacher Page</string>
     <string name="teacher_classes">Classes</string>

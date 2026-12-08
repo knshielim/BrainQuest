@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.R
+import com.example.brainquest.data.AuthManager
 import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Question
@@ -51,7 +52,7 @@ class QuizActivity : AppCompatActivity() {
 
         subject = LearningRepository.subject(intent.getStringExtra(Extras.SUBJECT_ID))
         // Questions
-        val bank = subject.questions + DatabaseHelper(this).getExercisesForSubject(subject.id)
+        val bank = subject.questions + DatabaseHelper(this).getExercisesForSubject(subject.id, AuthManager(this).currentUser)
         questions = bank.distinctBy { it.text }.shuffled().take(QUESTIONS_PER_QUIZ)
 
         setSupportActionBar(binding.appBarMain.toolbar)

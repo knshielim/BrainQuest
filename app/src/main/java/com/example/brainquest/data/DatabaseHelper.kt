@@ -47,6 +47,7 @@ class DatabaseHelper(context: Context) :
                 key_points TEXT,
                 image_name TEXT,
                 created_by INTEGER REFERENCES $TABLE_USERS(user_id) ON DELETE SET NULL,
+                class_id INTEGER REFERENCES $TABLE_CLASSES(class_id) ON DELETE SET NULL,
                 updated_at INTEGER NOT NULL)"""
         )
         db.execSQL(
@@ -76,10 +77,31 @@ class DatabaseHelper(context: Context) :
                 enrolled_at INTEGER NOT NULL,
                 UNIQUE(class_id, student_id))"""
         )
+        db.execSQL(
+            """CREATE TABLE $TABLE_MESSAGES (
+                message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sender_id INTEGER NOT NULL REFERENCES $TABLE_USERS(user_id) ON DELETE CASCADE,
+                lesson_id TEXT REFERENCES $TABLE_LESSONS(lesson_id) ON DELETE SET NULL,
+                recipient_id INTEGER REFERENCES $TABLE_USERS(user_id) ON DELETE CASCADE,
+                body TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                is_read INTEGER NOT NULL DEFAULT 0)"""
+        )
+        db.execSQL(
+            """CREATE TABLE $TABLE_REQUESTS (
+                request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lesson_id TEXT NOT NULL REFERENCES $TABLE_LESSONS(lesson_id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES $TABLE_USERS(user_id) ON DELETE CASCADE,
+                status TEXT NOT NULL,
+                requested_at INTEGER NOT NULL,
+                UNIQUE(lesson_id, student_id))"""
+        )
         addStartingData(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        db.execSQL("DROP TABLE IF EXISTS $TABLE_REQUESTS")
+        db.execSQL("DROP TABLE IF EXISTS $TABLE_MESSAGES")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_ENROLLMENTS")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_CLASSES")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_EXERCISES")
@@ -185,13 +207,45 @@ class DatabaseHelper(context: Context) :
     fun deleteLesson(id: String): Boolean =
         writableDatabase.delete(TABLE_LESSONS, "lesson_id = ?", arrayOf(id)) > 0
 
+    // Who can see a lesson:
+    // everyone sees BrainQuest and admin lessons; teachers see their own;
+    // students see their own and their teachers' lessons (only for the class it is set to)
+    private fun visibleWhere(viewer: User?): Pair<String, List<String>> = when (viewer?.role) {
+        null, Roles.ADMIN -> "1 = 1" to emptyList()
+        Roles.TEACHER -> "(l.created_by IS NULL OR u.role = 'Admin' OR l.created_by = ?)" to listOf(viewer.id.toString())
+        else -> """(l.created_by IS NULL OR u.role = 'Admin' OR l.created_by = ?
+            OR (u.role = 'Teacher' AND EXISTS (SELECT 1 FROM $TABLE_ENROLLMENTS e
+                JOIN $TABLE_CLASSES c ON e.class_id = c.class_id
+                WHERE e.student_id = ? AND c.teacher_id = l.created_by
+                AND (l.class_id IS NULL OR l.class_id = c.class_id)))
+            OR EXISTS (SELECT 1 FROM $TABLE_REQUESTS r WHERE r.lesson_id = l.lesson_id
+                AND r.student_id = ? AND r.status = 'Approved'))""" to
+                listOf(viewer.id.toString(), viewer.id.toString(), viewer.id.toString())
+    }
+
     // List lessons
-    fun getLessons(subjectId: String? = null, createdBy: Long? = null): ArrayList<Lesson> {
+    fun getLessons(subjectId: String? = null, createdBy: Long? = null, viewer: User? = null): ArrayList<Lesson> {
         val where = mutableListOf<String>()
         val args = mutableListOf<String>()
         if (subjectId != null) { where += "l.subject_id = ?"; args += subjectId }
         if (createdBy != null) { where += "l.created_by = ?"; args += createdBy.toString() }
-        val sql = """SELECT l.*, u.name AS author_name,
+        val visible = visibleWhere(viewer)
+        val selectArgs = mutableListOf<String>()
+        var extra = ", 0 AS locked, NULL AS request_status"
+        if (viewer != null && viewer.role == Roles.STUDENT) {
+            // Students also see teachers' lessons they can't open yet (locked)
+            where += "(l.created_by IS NULL OR u.role IN ('Admin', 'Teacher') OR l.created_by = ?)"
+            args += viewer.id.toString()
+            extra = """, CASE WHEN ${visible.first} THEN 0 ELSE 1 END AS locked,
+                (SELECT r.status FROM $TABLE_REQUESTS r WHERE r.lesson_id = l.lesson_id AND r.student_id = ?) AS request_status"""
+            selectArgs += visible.second
+            selectArgs += viewer.id.toString()
+        } else {
+            where += visible.first
+            args += visible.second
+        }
+        args.addAll(0, selectArgs)
+        val sql = """SELECT l.*, u.name AS author_name, u.role AS author_role $extra,
                 (SELECT COUNT(*) FROM $TABLE_EXERCISES e WHERE e.lesson_id = l.lesson_id) AS exercise_count
             FROM $TABLE_LESSONS l LEFT JOIN $TABLE_USERS u ON l.created_by = u.user_id
             ${if (where.isEmpty()) "" else "WHERE " + where.joinToString(" AND ")}
@@ -206,7 +260,7 @@ class DatabaseHelper(context: Context) :
     // Get lesson
     fun getLesson(id: String?): Lesson? {
         if (id == null) return null
-        val sql = """SELECT l.*, u.name AS author_name,
+        val sql = """SELECT l.*, u.name AS author_name, u.role AS author_role,
                 (SELECT COUNT(*) FROM $TABLE_EXERCISES e WHERE e.lesson_id = l.lesson_id) AS exercise_count
             FROM $TABLE_LESSONS l LEFT JOIN $TABLE_USERS u ON l.created_by = u.user_id WHERE l.lesson_id = ?"""
         val lesson = readableDatabase.rawQuery(sql, arrayOf(id)).use { cursor ->
@@ -215,17 +269,28 @@ class DatabaseHelper(context: Context) :
         return lesson.copy(practice = getExercises(id).firstOrNull()?.toQuestion())
     }
 
-    fun countLessons(subjectId: String? = null): Int {
-        val sql = if (subjectId == null) "SELECT COUNT(*) FROM $TABLE_LESSONS" else "SELECT COUNT(*) FROM $TABLE_LESSONS WHERE subject_id = ?"
-        val args = if (subjectId == null) null else arrayOf(subjectId)
-        return readableDatabase.rawQuery(sql, args).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+    fun countLessons(subjectId: String? = null, viewer: User? = null): Int = lessonIds(subjectId, viewer).size
+
+    // Can this user open the lesson?
+    fun canOpenLesson(lessonId: String, viewer: User?): Boolean {
+        val visible = visibleWhere(viewer)
+        val sql = """SELECT COUNT(*) FROM $TABLE_LESSONS l LEFT JOIN $TABLE_USERS u ON l.created_by = u.user_id
+            WHERE l.lesson_id = ? AND ${visible.first}"""
+        return readableDatabase.rawQuery(sql, (listOf(lessonId) + visible.second).toTypedArray()).use { cursor ->
+            cursor.moveToFirst() && cursor.getInt(0) > 0
+        }
     }
 
-    fun lessonIds(subjectId: String? = null): Set<String> {
-        val sql = if (subjectId == null) "SELECT lesson_id FROM $TABLE_LESSONS" else "SELECT lesson_id FROM $TABLE_LESSONS WHERE subject_id = ?"
-        val args = if (subjectId == null) null else arrayOf(subjectId)
+    // Lesson ids a user can see
+    fun lessonIds(subjectId: String? = null, viewer: User? = null): Set<String> {
+        val visible = visibleWhere(viewer)
+        val where = mutableListOf(visible.first)
+        val args = visible.second.toMutableList()
+        if (subjectId != null) { where += "l.subject_id = ?"; args += subjectId }
+        val sql = """SELECT l.lesson_id FROM $TABLE_LESSONS l LEFT JOIN $TABLE_USERS u ON l.created_by = u.user_id
+            WHERE ${where.joinToString(" AND ")}"""
         val ids = mutableSetOf<String>()
-        readableDatabase.rawQuery(sql, args).use { cursor -> while (cursor.moveToNext()) ids += cursor.getString(0) }
+        readableDatabase.rawQuery(sql, args.toTypedArray()).use { cursor -> while (cursor.moveToNext()) ids += cursor.getString(0) }
         return ids
     }
 
@@ -260,11 +325,13 @@ class DatabaseHelper(context: Context) :
         }
 
     // Exercises for quiz
-    fun getExercisesForSubject(subjectId: String): List<Question> {
+    fun getExercisesForSubject(subjectId: String, viewer: User? = null): List<Question> {
+        val visible = visibleWhere(viewer)
         val list = arrayListOf<Question>()
         readableDatabase.rawQuery(
             """SELECT e.* FROM $TABLE_EXERCISES e JOIN $TABLE_LESSONS l ON e.lesson_id = l.lesson_id
-               WHERE l.subject_id = ?""", arrayOf(subjectId)
+               LEFT JOIN $TABLE_USERS u ON l.created_by = u.user_id
+               WHERE l.subject_id = ? AND ${visible.first}""", (listOf(subjectId) + visible.second).toTypedArray()
         ).use { cursor -> while (cursor.moveToNext()) list.add(cursor.toExercise().toQuestion()) }
         return list
     }
@@ -367,6 +434,93 @@ class DatabaseHelper(context: Context) :
         return list
     }
 
+    // Access requests
+    // Request access (or ask again)
+    fun requestAccess(lessonId: String, studentId: Long): Boolean {
+        val values = ContentValues()
+        values.put("lesson_id", lessonId)
+        values.put("student_id", studentId)
+        values.put("status", RequestStatus.PENDING)
+        values.put("requested_at", System.currentTimeMillis())
+        return writableDatabase.insertWithOnConflict(TABLE_REQUESTS, null, values, SQLiteDatabase.CONFLICT_REPLACE) != -1L
+    }
+
+    // Requests for a teacher's lessons
+    fun getRequestsForTeacher(teacherId: Long): ArrayList<AccessRequest> {
+        val list = arrayListOf<AccessRequest>()
+        readableDatabase.rawQuery(
+            """SELECT r.*, l.title AS lesson_title, u.name AS student_name, u.email AS student_email
+               FROM $TABLE_REQUESTS r JOIN $TABLE_LESSONS l ON r.lesson_id = l.lesson_id
+               JOIN $TABLE_USERS u ON r.student_id = u.user_id
+               WHERE l.created_by = ?
+               ORDER BY CASE r.status WHEN 'Pending' THEN 0 ELSE 1 END, r.requested_at DESC""",
+            arrayOf(teacherId.toString())
+        ).use { cursor -> while (cursor.moveToNext()) list.add(cursor.toRequest()) }
+        return list
+    }
+
+    // Approve or decline
+    fun setRequestStatus(id: Long, status: String): Boolean {
+        val values = ContentValues()
+        values.put("status", status)
+        return writableDatabase.update(TABLE_REQUESTS, values, "request_id = ?", arrayOf(id.toString())) > 0
+    }
+
+    fun countPendingRequests(): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM $TABLE_REQUESTS WHERE status = 'Pending'", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    // Delete request
+    fun deleteRequest(id: Long): Boolean =
+        writableDatabase.delete(TABLE_REQUESTS, "request_id = ?", arrayOf(id.toString())) > 0
+
+    // Messages
+    // Send message (recipient = teacher, or null for admin feedback)
+    fun addMessage(senderId: Long, lessonId: String?, recipientId: Long?, body: String): Boolean {
+        val values = ContentValues()
+        values.put("sender_id", senderId)
+        if (lessonId == null) values.putNull("lesson_id") else values.put("lesson_id", lessonId)
+        if (recipientId == null) values.putNull("recipient_id") else values.put("recipient_id", recipientId)
+        values.put("body", body)
+        values.put("created_at", System.currentTimeMillis())
+        values.put("is_read", 0)
+        return writableDatabase.insert(TABLE_MESSAGES, null, values) != -1L
+    }
+
+    // List messages (teacher's questions, or admin feedback when recipientId is null)
+    fun getMessages(recipientId: Long?): ArrayList<Message> {
+        val where = if (recipientId == null) "m.recipient_id IS NULL" else "m.recipient_id = ?"
+        val args = if (recipientId == null) null else arrayOf(recipientId.toString())
+        val list = arrayListOf<Message>()
+        readableDatabase.rawQuery(
+            """SELECT m.*, u.name AS sender_name, u.email AS sender_email, l.title AS lesson_title
+               FROM $TABLE_MESSAGES m JOIN $TABLE_USERS u ON m.sender_id = u.user_id
+               LEFT JOIN $TABLE_LESSONS l ON m.lesson_id = l.lesson_id
+               WHERE $where ORDER BY m.is_read, m.created_at DESC""", args
+        ).use { cursor -> while (cursor.moveToNext()) list.add(cursor.toMessage()) }
+        return list
+    }
+
+    // Mark as read
+    fun markMessageRead(id: Long): Boolean {
+        val values = ContentValues()
+        values.put("is_read", 1)
+        return writableDatabase.update(TABLE_MESSAGES, values, "message_id = ?", arrayOf(id.toString())) > 0
+    }
+
+    // Delete message
+    fun deleteMessage(id: Long): Boolean =
+        writableDatabase.delete(TABLE_MESSAGES, "message_id = ?", arrayOf(id.toString())) > 0
+
+    fun countUnread(recipientId: Long?): Int {
+        val where = if (recipientId == null) "recipient_id IS NULL" else "recipient_id = ?"
+        val args = if (recipientId == null) null else arrayOf(recipientId.toString())
+        return readableDatabase.rawQuery("SELECT COUNT(*) FROM $TABLE_MESSAGES WHERE is_read = 0 AND $where", args).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+    }
+
     // Helpers
     private fun lessonValues(lesson: Lesson, imageName: String, userId: Long?): ContentValues {
         val values = ContentValues()
@@ -378,6 +532,7 @@ class DatabaseHelper(context: Context) :
         values.put("key_points", lesson.keyPoints.joinToString("\n"))
         values.put("image_name", imageName)
         if (userId == null) values.putNull("created_by") else values.put("created_by", userId)
+        if (lesson.classId == null) values.putNull("class_id") else values.put("class_id", lesson.classId)
         values.put("updated_at", System.currentTimeMillis())
         return values
     }
@@ -410,6 +565,8 @@ class DatabaseHelper(context: Context) :
         val creatorColumn = getColumnIndexOrThrow("created_by")
         val authorColumn = getColumnIndex("author_name")
         val countColumn = getColumnIndex("exercise_count")
+        val classColumn = getColumnIndexOrThrow("class_id")
+        val roleColumn = getColumnIndex("author_role")
         return Lesson(
             id = text("lesson_id"),
             subjectId = text("subject_id"),
@@ -421,7 +578,11 @@ class DatabaseHelper(context: Context) :
             imageName = imageName,
             createdBy = if (isNull(creatorColumn)) null else getLong(creatorColumn),
             authorName = if (authorColumn < 0 || isNull(authorColumn)) "BrainQuest" else getString(authorColumn),
-            exerciseCount = if (countColumn < 0) 0 else getInt(countColumn)
+            exerciseCount = if (countColumn < 0) 0 else getInt(countColumn),
+            classId = if (isNull(classColumn)) null else getLong(classColumn),
+            authorRole = if (roleColumn < 0 || isNull(roleColumn)) "" else getString(roleColumn),
+            locked = getColumnIndex("locked").let { it >= 0 && getInt(it) == 1 },
+            requestStatus = getColumnIndex("request_status").let { if (it < 0 || isNull(it)) null else getString(it) }
         )
     }
 
@@ -432,6 +593,35 @@ class DatabaseHelper(context: Context) :
         createdAt = getLong(getColumnIndexOrThrow("created_at")),
         studentCount = getColumnIndex("student_count").let { if (it < 0) 0 else getInt(it) }
     )
+
+    private fun Cursor.toRequest() = AccessRequest(
+        id = getLong(getColumnIndexOrThrow("request_id")),
+        lessonId = text("lesson_id"),
+        lessonTitle = text("lesson_title"),
+        studentId = getLong(getColumnIndexOrThrow("student_id")),
+        studentName = text("student_name"),
+        studentEmail = text("student_email"),
+        status = text("status"),
+        requestedAt = getLong(getColumnIndexOrThrow("requested_at"))
+    )
+
+    private fun Cursor.toMessage(): Message {
+        val lessonColumn = getColumnIndexOrThrow("lesson_id")
+        val recipientColumn = getColumnIndexOrThrow("recipient_id")
+        val titleColumn = getColumnIndexOrThrow("lesson_title")
+        return Message(
+            id = getLong(getColumnIndexOrThrow("message_id")),
+            senderId = getLong(getColumnIndexOrThrow("sender_id")),
+            senderName = text("sender_name"),
+            senderEmail = text("sender_email"),
+            lessonId = if (isNull(lessonColumn)) null else getString(lessonColumn),
+            lessonTitle = if (isNull(titleColumn)) null else getString(titleColumn),
+            recipientId = if (isNull(recipientColumn)) null else getLong(recipientColumn),
+            body = text("body"),
+            createdAt = getLong(getColumnIndexOrThrow("created_at")),
+            isRead = getInt(getColumnIndexOrThrow("is_read")) == 1
+        )
+    }
 
     private fun Cursor.toExercise(): Exercise {
         return Exercise(
@@ -453,13 +643,15 @@ class DatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "brainquest.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 4
         const val TABLE_USERS = "users"
         const val TABLE_SUBJECTS = "subjects"
         const val TABLE_LESSONS = "lessons"
         const val TABLE_EXERCISES = "exercises"
         const val TABLE_CLASSES = "classes"
         const val TABLE_ENROLLMENTS = "enrollments"
+        const val TABLE_MESSAGES = "messages"
+        const val TABLE_REQUESTS = "access_requests"
 
         // Default admin
         const val DEFAULT_ADMIN_EMAIL = "admin@brainquest.com"

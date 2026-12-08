@@ -223,6 +223,17 @@
                 app:icon="@drawable/ic_bolt"
                 app:iconGravity="textStart"
                 app:strokeWidth="2dp" />
+
+            <!-- Ask teacher / feedback button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonContact"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/send_feedback"
+                app:icon="@drawable/ic_email"
+                app:iconGravity="textStart" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
