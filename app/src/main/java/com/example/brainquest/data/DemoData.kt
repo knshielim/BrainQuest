@@ -24,12 +24,24 @@ object DemoData {
         val classNames: List<String> get() = homerooms.map { "$subject $it" }
     }
 
+    private val year10 = listOf("10A", "10B")
+    private val year11 = listOf("11A", "11B")
+    private val allHomerooms = year10 + year11
+
+    // Every homeroom has one teacher for each subject
     private val teachers = listOf(
-        Teacher("Sarah Tan", "Biology", listOf("10A", "10B", "11A", "11B")),
-        Teacher("David Lim", "Maths & Accounting", listOf("10A", "10B")),
-        Teacher("Rachel Wong", "Chemistry", listOf("11A", "11B")),
-        Teacher("Grace Santoso", "Physics", listOf("10A", "10B", "11A", "11B")),
-        Teacher("Jonathan Halim", "Economics", listOf("11A", "11B"))
+        Teacher("Sarah Tan", "Biology", allHomerooms),
+        Teacher("Kevin Pratama", "Chemistry", year10),
+        Teacher("Rachel Wong", "Chemistry", year11),
+        Teacher("Grace Santoso", "Physics", allHomerooms),
+        Teacher("David Lim", "Maths & Accounting", year10),
+        Teacher("Michael Hartono", "Maths & Accounting", year11),
+        Teacher("Olivia Kusuma", "Economics", year10),
+        Teacher("Jonathan Halim", "Economics", year11),
+        Teacher("Andrew Setiawan", "Business Studies", allHomerooms),
+        Teacher("Natalie Gunadi", "Computer Science & ICT", allHomerooms),
+        Teacher("Emily Hartanto", "English", allHomerooms),
+        Teacher("Robert Sinaga", "History & Geography", allHomerooms)
     )
 
     // Student name and homeroom
@@ -134,7 +146,7 @@ object DemoData {
             )
         ),
 
-        // Maths and Accounting (David Lim)
+        // Maths (David Lim, Year 10)
         TeacherLesson(
             id = "teacher_math_skills", teacher = "David Lim", subjectId = "math",
             title = "Number & Algebra Practice",
@@ -164,8 +176,9 @@ object DemoData {
                 Question("The nth term of a sequence is an² + bn − 4. The first term is −3 and the second term is 2. Find a and b.", listOf("a = 2, b = −1", "a = −1, b = 2", "a = 1, b = 0", "a = 3, b = −2"), 0, "a + b = 1 and 4a + 2b = 6, so a = 2 and b = −1. (Adapted from $MATHS, Q21)")
             )
         ),
+        // Accounting (Michael Hartono, Year 11)
         TeacherLesson(
-            id = "teacher_acc_adjustments", teacher = "David Lim", subjectId = "accounting",
+            id = "teacher_acc_adjustments", teacher = "Michael Hartono", subjectId = "accounting",
             title = "Year-End Adjustments & Partnerships",
             summary = "Depreciation, doubtful debts, accruals, inventory errors, partnerships and clubs.",
             cards = listOf(
@@ -194,9 +207,9 @@ object DemoData {
             )
         ),
 
-        // Chemistry (Rachel Wong)
+        // Chemistry (Kevin Pratama, Year 10)
         TeacherLesson(
-            id = "teacher_chem_rates", teacher = "Rachel Wong", subjectId = "chemistry",
+            id = "teacher_chem_rates", teacher = "Kevin Pratama", subjectId = "chemistry",
             title = "Changes, Rates & Redox",
             summary = "Chemical and physical changes, rates, reversible reactions and redox.",
             cards = listOf(
@@ -220,6 +233,7 @@ object DemoData {
                 Question("Substance J gains electrons in a redox reaction. Which statement is correct?", listOf("J is the oxidising agent and it is oxidised.", "J is the oxidising agent and it is reduced.", "J is the reducing agent and it is oxidised.", "J is the reducing agent and it is reduced."), 1, "Gain of electrons is reduction; J oxidises the other substance. ($CHEM, Q20)")
             )
         ),
+        // Chemistry (Rachel Wong, Year 11)
         TeacherLesson(
             id = "teacher_chem_acids", teacher = "Rachel Wong", subjectId = "chemistry",
             title = "Acids, Salts & the Periodic Table",
@@ -237,7 +251,6 @@ object DemoData {
                 "Same group = same outer electrons"
             ),
             image = "ill_default_lesson",
-            onlyClass = "Chemistry 11B",
             questions = listOf(
                 Question("Which two gases will diffuse at the same rate at the same temperature?", listOf("carbon monoxide and carbon dioxide", "carbon monoxide and nitrogen", "chlorine and fluorine", "nitrogen and oxygen"), 1, "CO and N₂ both have Mr = 28. ($CHEM, Q1)"),
                 Question("An acid is neutralised with excess insoluble base to make a soluble salt. How is the pure salt obtained?", listOf("crystallisation → evaporation → filtration", "evaporation → crystallisation → filtration", "filtration → crystallisation → evaporation", "filtration → evaporation → crystallisation"), 3, "Filter off the excess base first, then evaporate and crystallise. ($CHEM, Q19)"),
@@ -301,7 +314,7 @@ object DemoData {
             )
         ),
 
-        // Economics (Jonathan Halim)
+        // Economics (Jonathan Halim, Year 11)
         TeacherLesson(
             id = "teacher_econ_policy", teacher = "Jonathan Halim", subjectId = "economics",
             title = "Government Policy & Development",
@@ -328,8 +341,9 @@ object DemoData {
                 Question("Which components, in addition to GDP per head, are included in the HDI?", listOf("average earnings and income inequality", "balance of trade and balance of payments", "life expectancy at birth and expected years of schooling", "size and age structure of the population"), 2, "HDI covers income, health and education. ($ECON, Q24)")
             )
         ),
+        // Economics (Olivia Kusuma, Year 10)
         TeacherLesson(
-            id = "teacher_econ_firms", teacher = "Jonathan Halim", subjectId = "economics",
+            id = "teacher_econ_firms", teacher = "Olivia Kusuma", subjectId = "economics",
             title = "Goods, Firms & Exchange Rates",
             summary = "Free goods, monopoly, firm size and objectives, devaluation.",
             cards = listOf(
