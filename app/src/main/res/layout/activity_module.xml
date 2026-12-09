@@ -147,16 +147,4 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Buttons -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonStartQuiz"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_margin="16dp"
-        android:text="@string/btn_start_quiz"
-        android:textSize="16sp"
-        app:cornerRadius="16dp"
-        app:icon="@drawable/ic_bolt"
-        app:iconGravity="textStart" />
-
 </LinearLayout>

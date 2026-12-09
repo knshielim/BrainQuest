@@ -130,11 +130,16 @@ class DatabaseHelper(context: Context) :
 
             for (lesson in subject.lessons) {
                 db.insert(TABLE_LESSONS, null, lessonValues(lesson, appContext.resources.getResourceEntryName(lesson.imageRes), null))
-                lesson.practice?.let { question ->
+                // Quick Practice first, then the lesson quiz
+                val questions = listOfNotNull(lesson.practice) + lesson.quiz
+                for (question in questions) {
                     db.insert(TABLE_EXERCISES, null, exerciseValues(lesson.id, question))
                 }
             }
         }
+
+        // Test students, teachers and classes
+        DemoData.addTo(db, appContext)
     }
 
     // Users
@@ -323,18 +328,6 @@ class DatabaseHelper(context: Context) :
         readableDatabase.rawQuery("SELECT * FROM $TABLE_EXERCISES WHERE exercise_id = ?", arrayOf(id.toString())).use { cursor ->
             if (cursor.moveToFirst()) cursor.toExercise() else null
         }
-
-    // Exercises for quiz
-    fun getExercisesForSubject(subjectId: String, viewer: User? = null): List<Question> {
-        val visible = visibleWhere(viewer)
-        val list = arrayListOf<Question>()
-        readableDatabase.rawQuery(
-            """SELECT e.* FROM $TABLE_EXERCISES e JOIN $TABLE_LESSONS l ON e.lesson_id = l.lesson_id
-               LEFT JOIN $TABLE_USERS u ON l.created_by = u.user_id
-               WHERE l.subject_id = ? AND ${visible.first}""", (listOf(subjectId) + visible.second).toTypedArray()
-        ).use { cursor -> while (cursor.moveToNext()) list.add(cursor.toExercise().toQuestion()) }
-        return list
-    }
 
     fun countExercises(): Int =
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $TABLE_EXERCISES", null).use { cursor ->
@@ -643,7 +636,7 @@ class DatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "brainquest.db"
-        const val DATABASE_VERSION = 4
+        const val DATABASE_VERSION = 6
         const val TABLE_USERS = "users"
         const val TABLE_SUBJECTS = "subjects"
         const val TABLE_LESSONS = "lessons"

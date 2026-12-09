@@ -224,6 +224,16 @@ class ProgressManager(context: Context, email: String? = null) {
         fun avatarImageFor(avatar: String): Int = AVATAR_IMAGES[AVATARS.indexOf(avatar).coerceAtLeast(0)]
         val FORMS = listOf("Year 9", "Year 10", "Year 11")
 
+        // Save a profile for another account (test accounts)
+        fun saveProfileFor(context: Context, email: String, name: String, form: String, school: String, avatar: String) {
+            context.getSharedPreferences(AuthManager.progressFileForEmail(email), Context.MODE_PRIVATE).edit {
+                putString(KEY_NAME, name)
+                putString(KEY_FORM, form)
+                putString(KEY_SCHOOL, school)
+                putString(KEY_AVATAR, avatar)
+            }
+        }
+
         fun starsFor(percent: Int): Int = when {
             percent >= 90 -> 3
             percent >= 70 -> 2

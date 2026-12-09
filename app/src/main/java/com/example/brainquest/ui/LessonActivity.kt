@@ -81,8 +81,13 @@ class LessonActivity : AppCompatActivity() {
         // Explicit intent
         binding.buttonTakeQuiz.setOnClickListener {
             val explicitIntent = Intent(this, QuizActivity::class.java)
-            explicitIntent.putExtra(Extras.SUBJECT_ID, lesson.subjectId)
+            explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
             startActivity(explicitIntent)
+        }
+
+        // No quiz button when the lesson has no questions
+        if (DatabaseHelper(this).getExercises(lesson.id).isEmpty()) {
+            binding.buttonTakeQuiz.visibility = View.GONE
         }
 
         setUpPractice()

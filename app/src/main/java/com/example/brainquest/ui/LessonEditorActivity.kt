@@ -24,6 +24,7 @@ import com.example.brainquest.databinding.ActivityLessonEditorBinding
 import com.example.brainquest.databinding.ItemEditFlashcardBinding
 import com.example.brainquest.databinding.ItemEditQuestionBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
@@ -109,6 +110,26 @@ class LessonEditorActivity : AppCompatActivity() {
         binding.buttonAddQuestion.setOnClickListener { addQuestionBox(null, null, focus = true) }
         binding.buttonSaveLesson.setOnClickListener { saveLesson() }
         binding.buttonDeleteLesson.setOnClickListener { confirmDelete() }
+
+        // Tabs: Details, Flashcards, Quiz
+        binding.tabEditor.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) = showTab(tab.position)
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+    }
+
+    // Show one tab
+    private fun showTab(position: Int) {
+        binding.tabDetails.visibility = if (position == TAB_DETAILS) View.VISIBLE else View.GONE
+        binding.tabFlashcards.visibility = if (position == TAB_FLASHCARDS) View.VISIBLE else View.GONE
+        binding.tabQuiz.visibility = if (position == TAB_QUIZ) View.VISIBLE else View.GONE
+        binding.scrollEditor.scrollTo(0, 0)
+    }
+
+    // Open a tab (e.g. the one with an error)
+    private fun selectTab(position: Int) {
+        binding.tabEditor.getTabAt(position)?.select()
     }
 
     // Add a flashcard box
@@ -309,10 +330,13 @@ class LessonEditorActivity : AppCompatActivity() {
         val cards = readCards()
         val questions = readQuestions()
         if (title.isEmpty() || cards == null || questions == null) {
+            // Open the tab with the problem
+            selectTab(if (title.isEmpty()) TAB_DETAILS else if (cards == null) TAB_FLASHCARDS else TAB_QUIZ)
             Toast.makeText(this, R.string.error_fill_boxes, Toast.LENGTH_SHORT).show()
             return
         }
         if (cards.isEmpty()) {
+            selectTab(TAB_FLASHCARDS)
             Toast.makeText(this, R.string.error_no_flashcards, Toast.LENGTH_SHORT).show()
             return
         }
@@ -374,5 +398,11 @@ class LessonEditorActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+
+    companion object {
+        private const val TAB_DETAILS = 0
+        private const val TAB_FLASHCARDS = 1
+        private const val TAB_QUIZ = 2
     }
 }

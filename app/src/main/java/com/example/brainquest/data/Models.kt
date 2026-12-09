@@ -11,8 +11,7 @@ data class Subject(
     @param:ColorRes val colorRes: Int,
     @param:ColorRes val lightColorRes: Int,
     @param:DrawableRes val iconRes: Int,
-    val lessons: List<Lesson>,
-    val questions: List<Question>
+    val lessons: List<Lesson>
 )
 
 // Lesson
@@ -26,6 +25,7 @@ data class Lesson(
     @param:DrawableRes val imageRes: Int,
     val videoUrl: String = "", // Video link (not used)
     val practice: Question? = null,
+    val quiz: List<Question> = emptyList(), // Lesson quiz (built-in lessons)
     val imageName: String = "",
     val createdBy: Long? = null,
     val authorName: String = "BrainQuest",

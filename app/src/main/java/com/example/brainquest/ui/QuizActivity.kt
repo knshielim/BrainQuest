@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +16,7 @@ import com.example.brainquest.R
 import com.example.brainquest.data.AuthManager
 import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
+import com.example.brainquest.data.Lesson
 import com.example.brainquest.data.Question
 import com.example.brainquest.data.Subject
 import com.example.brainquest.databinding.ActivityQuizBinding
@@ -25,6 +27,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class QuizActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityQuizBinding
+    private lateinit var lesson: Lesson
     private lateinit var subject: Subject
     private lateinit var questions: List<Question>
 
@@ -50,13 +53,24 @@ class QuizActivity : AppCompatActivity() {
             insets
         }
 
-        subject = LearningRepository.subject(intent.getStringExtra(Extras.SUBJECT_ID))
-        // Questions
-        val bank = subject.questions + DatabaseHelper(this).getExercisesForSubject(subject.id, AuthManager(this).currentUser)
-        questions = bank.distinctBy { it.text }.shuffled().take(QUESTIONS_PER_QUIZ)
+        // Lesson quiz (only lessons this user can open)
+        val db = DatabaseHelper(this)
+        val found = db.getLesson(intent.getStringExtra(Extras.LESSON_ID))
+        if (found == null || !db.canOpenLesson(found.id, AuthManager(this).currentUser)) {
+            finish()
+            return
+        }
+        lesson = found
+        subject = LearningRepository.subject(lesson.subjectId)
+        questions = db.getExercises(lesson.id).map { it.toQuestion() }.shuffled()
+        if (questions.isEmpty()) {
+            Toast.makeText(this, R.string.no_quiz_yet, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
 
         setSupportActionBar(binding.appBarMain.toolbar)
-        supportActionBar?.title = "${subject.name} Quiz"
+        supportActionBar?.title = "${lesson.title} Quiz"
         supportActionBar?.subtitle = "Answer fast for bonus points!"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
@@ -209,7 +223,7 @@ class QuizActivity : AppCompatActivity() {
         timer?.cancel()
         // Explicit intent
         val explicitIntent = Intent(this, ResultActivity::class.java).apply {
-            putExtra(Extras.SUBJECT_ID, subject.id)
+            putExtra(Extras.LESSON_ID, lesson.id)
             putExtra(Extras.CORRECT, correctCount)
             putExtra(Extras.TOTAL, questions.size)
             putExtra(Extras.POINTS, points)
@@ -239,7 +253,6 @@ class QuizActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val QUESTIONS_PER_QUIZ = 10
         private const val SECONDS_PER_QUESTION = 45
         private const val BASE_POINTS = 10
         private const val STREAK_BONUS = 5

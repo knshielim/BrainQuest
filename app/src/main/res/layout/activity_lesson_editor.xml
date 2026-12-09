@@ -16,7 +16,34 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
+    <!-- Tabs -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabEditor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        app:tabIndicatorColor="@color/primary"
+        app:tabSelectedTextColor="@color/primary"
+        app:tabTextColor="@color/text_secondary">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_details" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/flashcards" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_quiz" />
+    </com.google.android.material.tabs.TabLayout>
+
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollEditor"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -27,264 +54,291 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Subject -->
-            <TextView
-                style="@style/TextAppearance.BrainQuest.Section"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_subject" />
-
-            <Spinner
-                android:id="@+id/spinnerSubject"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_rounded"
-                android:backgroundTint="@color/surface"
-                android:paddingHorizontal="8dp" />
-
-            <!-- Class -->
+            <!-- Details tab -->
             <LinearLayout
-                android:id="@+id/sectionClass"
+                android:id="@+id/tabDetails"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="visible">
+                android:orientation="vertical">
 
+                <!-- Subject -->
                 <TextView
                     style="@style/TextAppearance.BrainQuest.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/label_class" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/class_visibility_help"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:text="@string/label_subject" />
 
                 <Spinner
-                    android:id="@+id/spinnerClass"
+                    android:id="@+id/spinnerSubject"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_rounded"
                     android:backgroundTint="@color/surface"
                     android:paddingHorizontal="8dp" />
-            </LinearLayout>
 
-            <!-- Illustration -->
-            <TextView
-                style="@style/TextAppearance.BrainQuest.Section"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="@string/label_picture" />
+                <!-- Class -->
+                <LinearLayout
+                    android:id="@+id/sectionClass"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    <TextView
+                        style="@style/TextAppearance.BrainQuest.Section"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="@string/label_class" />
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/imagePreview"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:contentDescription="@null"
-                    android:scaleType="centerCrop"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.BrainQuest.Rounded"
-                    tools:src="@drawable/ill_maths_number" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/class_visibility_help"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
 
-                <!-- Description -->
+                    <Spinner
+                        android:id="@+id/spinnerClass"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_rounded"
+                        android:backgroundTint="@color/surface"
+                        android:paddingHorizontal="8dp" />
+                </LinearLayout>
+
+                <!-- Illustration -->
                 <TextView
-                    android:id="@+id/textPictureHint"
-                    android:layout_width="0dp"
+                    style="@style/TextAppearance.BrainQuest.Section"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:text="@string/picture_hint"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:layout_marginTop="14dp"
+                    android:text="@string/label_picture" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imagePreview"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.BrainQuest.Rounded"
+                        tools:src="@drawable/ill_maths_number" />
+
+                    <!-- Description -->
+                    <TextView
+                        android:id="@+id/textPictureHint"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:text="@string/picture_hint"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Upload button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonUploadPicture"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/upload_picture"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_add"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/primary" />
+
+                <!-- Title box -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/inputTitle"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/hint_lesson_title"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textCapSentences"
+                        android:maxLength="80" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Description box -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/inputSummary"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/hint_lesson_summary"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:maxLength="160" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Key points box -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/inputKeyPoints"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/hint_key_points"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editKeyPoints"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:minLines="3" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Delete button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonDeleteLesson"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/delete_lesson"
+                    android:textColor="@color/wrong"
+                    android:visibility="gone"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_delete"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/wrong"
+                    app:strokeColor="@color/wrong"
+                    tools:visibility="visible" />
             </LinearLayout>
 
-            <!-- Upload button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonUploadPicture"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:text="@string/upload_picture"
-                app:cornerRadius="14dp"
-                app:icon="@drawable/ic_add"
-                app:iconGravity="textStart"
-                app:iconTint="@color/primary" />
-
-            <!-- Title box -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/inputTitle"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_lesson_title"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textCapSentences"
-                    android:maxLength="80" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Description box -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/inputSummary"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_lesson_summary"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editSummary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:maxLength="160" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Key points box -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/inputKeyPoints"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_key_points"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editKeyPoints"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:minLines="3" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- flashcards -->
-            <TextView
-                style="@style/TextAppearance.BrainQuest.Title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/flashcards" />
-
-            <TextView
-                style="@style/TextAppearance.BrainQuest.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/flashcards_help" />
-
-            <!-- Boxes -->
+            <!-- Flashcards tab -->
             <LinearLayout
-                android:id="@+id/containerFlashcards"
+                android:id="@+id/tabFlashcards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <!-- Add button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonAddFlashcard"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/add_flashcard"
-                app:cornerRadius="14dp"
-                app:icon="@drawable/ic_add"
-                app:iconGravity="textStart"
-                app:iconTint="@color/primary" />
+                <!-- Section title -->
+                <TextView
+                    style="@style/TextAppearance.BrainQuest.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/flashcards" />
 
-            <!-- quiz_questions -->
-            <TextView
-                style="@style/TextAppearance.BrainQuest.Title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/quiz_questions" />
+                <TextView
+                    style="@style/TextAppearance.BrainQuest.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/flashcards_help" />
 
-            <TextView
-                style="@style/TextAppearance.BrainQuest.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/questions_help" />
+                <!-- Boxes -->
+                <LinearLayout
+                    android:id="@+id/containerFlashcards"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
 
-            <!-- Boxes -->
+                <!-- Add button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonAddFlashcard"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/add_flashcard"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_add"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/primary" />
+            </LinearLayout>
+
+            <!-- Quiz tab -->
             <LinearLayout
-                android:id="@+id/containerQuestions"
+                android:id="@+id/tabQuiz"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <!-- Add button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonAddQuestion"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/add_question"
-                app:cornerRadius="14dp"
-                app:icon="@drawable/ic_add"
-                app:iconGravity="textStart"
-                app:iconTint="@color/primary" />
+                <!-- Section title -->
+                <TextView
+                    style="@style/TextAppearance.BrainQuest.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/quiz_questions" />
 
-            <!-- Buttons -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonSaveLesson"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:text="@string/save_lesson"
-                app:cornerRadius="14dp" />
+                <TextView
+                    style="@style/TextAppearance.BrainQuest.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/questions_help" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonDeleteLesson"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="10dp"
-                android:text="@string/delete_lesson"
-                android:textColor="@color/wrong"
-                android:visibility="gone"
-                app:cornerRadius="14dp"
-                app:icon="@drawable/ic_delete"
-                app:iconGravity="textStart"
-                app:iconTint="@color/wrong"
-                app:strokeColor="@color/wrong"
-                tools:visibility="visible" />
+                <!-- Boxes -->
+                <LinearLayout
+                    android:id="@+id/containerQuestions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+
+                <!-- Add button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonAddQuestion"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/add_question"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_add"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/primary" />
+            </LinearLayout>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Save button (all tabs) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonSaveLesson"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginVertical="10dp"
+        android:text="@string/save_lesson"
+        app:cornerRadius="14dp" />
 </LinearLayout>

@@ -11,6 +11,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.MainActivity
 import com.example.brainquest.R
+import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.ProgressManager
 import com.example.brainquest.databinding.ActivityResultBinding
@@ -34,7 +35,12 @@ class ResultActivity : AppCompatActivity() {
         }
 
         progress = ProgressManager(this)
-        val subject = LearningRepository.subject(intent.getStringExtra(Extras.SUBJECT_ID))
+        val lesson = DatabaseHelper(this).getLesson(intent.getStringExtra(Extras.LESSON_ID))
+        if (lesson == null) {
+            finish()
+            return
+        }
+        val subject = LearningRepository.subject(lesson.subjectId)
         val correct = intent.getIntExtra(Extras.CORRECT, 0)
         val total = intent.getIntExtra(Extras.TOTAL, 1).coerceAtLeast(1)
         val points = intent.getIntExtra(Extras.POINTS, 0)
@@ -44,7 +50,7 @@ class ResultActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.appBarMain.toolbar)
         supportActionBar?.title = getString(R.string.quiz_result)
-        supportActionBar?.subtitle = "${subject.name} Quiz"
+        supportActionBar?.subtitle = "${lesson.title} Quiz"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         // Save result
@@ -105,7 +111,7 @@ class ResultActivity : AppCompatActivity() {
         binding.buttonTryAgain.setOnClickListener {
             // Explicit intent
             val explicitIntent = Intent(this, QuizActivity::class.java)
-            explicitIntent.putExtra(Extras.SUBJECT_ID, subject.id)
+            explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
             startActivity(explicitIntent)
             finish()
         }
@@ -114,7 +120,7 @@ class ResultActivity : AppCompatActivity() {
             // Implicit intent
             shareText(
                 "My BrainQuest result",
-                "I scored $percent% (${starText(stars)}) in the ${subject.name} quiz on BrainQuest and earned $points points! 🧠"
+                "I scored $percent% (${starText(stars)}) in the ${lesson.title} quiz (${subject.name}) on BrainQuest and earned $points points! 🧠"
             )
         }
 

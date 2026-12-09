@@ -78,7 +78,7 @@ class FlashcardActivity : AppCompatActivity() {
         // Explicit intent
         binding.buttonAttemptQuiz.setOnClickListener {
             val explicitIntent = Intent(this, QuizActivity::class.java)
-            explicitIntent.putExtra(Extras.SUBJECT_ID, lesson.subjectId)
+            explicitIntent.putExtra(Extras.LESSON_ID, lesson.id)
             startActivity(explicitIntent)
         }
         // Back button

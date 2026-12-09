@@ -63,7 +63,7 @@
 
     <!-- Module and lesson -->
     <string name="lessons">Lessons</string>
-    <string name="btn_start_quiz">Start Quiz Challenge</string>
+    <string name="btn_start_quiz">Take the Lesson Quiz</string>
     <string name="watch_video">Watch Video Lesson</string>
     <string name="key_points">Key Points</string>
     <string name="study_flashcards">Study Flashcards</string>
@@ -74,7 +74,6 @@
     <string name="back_to_lesson">Back to Lesson</string>
     <string name="quick_practice">✏️ Quick Practice</string>
     <string name="quick_practice_sub">Answer correctly to complete this lesson and earn +5 points.</string>
-    <string name="take_quiz">Take the Subject Quiz</string>
     <string name="no_app_found">No app found to open this.</string>
 
     <!-- Quiz -->
@@ -170,6 +169,8 @@
 
     <!-- Flashcard and question boxes -->
     <string name="flashcards_help">Each box is one flashcard. Students swipe through the cards in the lesson.</string>
+    <string name="tab_details">Details</string>
+    <string name="tab_quiz">Quiz</string>
     <string name="add_flashcard">Add Flashcard</string>
     <string name="remove_flashcard">Remove flashcard</string>
     <string name="hint_card_heading">Heading (optional)</string>
@@ -178,7 +179,8 @@
     <string name="error_fill_boxes">Please fill in the boxes marked in red</string>
     <string name="error_no_flashcards">Add at least one flashcard</string>
     <string name="quiz_questions">Quiz Questions</string>
-    <string name="questions_help">Each box is one question. The first is the lesson\'s Quick Practice, and all are added to the subject quiz.</string>
+    <string name="questions_help">Each box is one question. Together they make this lesson\'s quiz. The first one is also the Quick Practice.</string>
+    <string name="no_quiz_yet">This lesson has no quiz yet</string>
     <string name="add_question">Add Question</string>
     <string name="remove_question">Remove question</string>
     <string name="question_number">Question %1$d</string>

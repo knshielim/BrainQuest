@@ -1,7 +1,6 @@
 package com.example.brainquest.ui
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -54,7 +53,6 @@ class ModuleActivity : AppCompatActivity() {
         binding.imageIcon.setImageResource(subject.iconRes)
         binding.textSubjectName.text = subject.name
         binding.textSubjectDesc.text = subject.description
-        binding.buttonStartQuiz.backgroundTintList = ColorStateList.valueOf(color)
 
         // RecyclerView
         recyclerView = findViewById(R.id.recyclerLessons)
@@ -73,13 +71,6 @@ class ModuleActivity : AppCompatActivity() {
             }
         }
         recyclerView.adapter = lessonAdapter
-
-        binding.buttonStartQuiz.setOnClickListener {
-            // Explicit intent
-            val explicitIntent = Intent(this, QuizActivity::class.java)
-            explicitIntent.putExtra(Extras.SUBJECT_ID, subject.id)
-            startActivity(explicitIntent)
-        }
     }
 
     // Get lessons
@@ -101,7 +92,7 @@ class ModuleActivity : AppCompatActivity() {
         binding.progressModule.progress = done
         binding.textModuleProgress.text = "$done / ${dataList.size} lessons completed"
         binding.textModuleBest.text =
-            if (best < 0) "Quiz not attempted" else "Best $best% ${starText(progress.bestStars(subject.id))}"
+            if (best < 0) "No quiz taken yet" else "Best quiz $best% ${starText(progress.bestStars(subject.id))}"
     }
 
     override fun onSupportNavigateUp(): Boolean {
