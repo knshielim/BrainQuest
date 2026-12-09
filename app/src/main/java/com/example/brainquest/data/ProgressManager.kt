@@ -44,6 +44,11 @@ class ProgressManager(context: Context, email: String? = null) {
         }
     }
 
+    // Starter profile so a new student can go straight to Home (edit it later in Edit Profile)
+    fun ensureProfile(name: String) {
+        if (!hasProfile()) saveProfile(name, FORMS.first(), "", AVATARS.first())
+    }
+
     val firstName: String get() = name.trim().split(" ").firstOrNull().orEmpty()
 
     // Points and level

@@ -25,7 +25,6 @@
     <string name="logout">Log Out</string>
 
     <!-- Profile -->
-    <string name="title_create_profile">Create Your Profile</string>
     <string name="title_edit_profile">My Profile</string>
     <string name="title_edit_profile_screen">Edit Profile</string>
     <string name="btn_edit_profile">Edit Profile</string>
@@ -45,10 +44,8 @@
     <string name="hint_name">Full name</string>
     <string name="hint_school">School name</string>
     <string name="choose_form">Year group</string>
-    <string name="btn_start_learning">Start Learning</string>
     <string name="btn_save_profile">Save Profile</string>
     <string name="error_name">Please enter your name</string>
-    <string name="error_school">Please enter your school</string>
     <string name="profile_saved">Profile saved!</string>
     <string name="my_stats">My Learning Stats</string>
 

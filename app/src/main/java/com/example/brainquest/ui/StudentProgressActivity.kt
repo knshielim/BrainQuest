@@ -65,7 +65,7 @@ class StudentProgressActivity : AppCompatActivity() {
         binding.textInitial.text = student.name.trim().take(1).uppercase()
         binding.textName.text = student.name
         binding.textEmail.text = student.email
-        binding.textSchool.text = if (progress.hasProfile()) "${progress.form} • ${progress.school}" else "Profile not set up yet"
+        binding.textSchool.text = if (progress.school.isEmpty()) progress.form else "${progress.form} • ${progress.school}"
 
         // Stats
         binding.textLevel.text = progress.level.toString()

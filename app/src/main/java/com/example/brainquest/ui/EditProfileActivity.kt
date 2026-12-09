@@ -1,6 +1,5 @@
 package com.example.brainquest.ui
 
-import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
@@ -11,7 +10,6 @@ import androidx.core.graphics.drawable.RoundedBitmapDrawable
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.brainquest.MainActivity
 import com.example.brainquest.R
 import com.example.brainquest.data.AuthManager
 import com.example.brainquest.data.DatabaseHelper
@@ -22,12 +20,11 @@ import com.example.brainquest.databinding.ActivityEditProfileBinding
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 
-// Edit profile (also used to create the profile after sign up)
+// Edit profile
 class EditProfileActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityEditProfileBinding
     private lateinit var progress: ProgressManager
-    private var firstRun = false
     private var user: User? = null
     private var isStudent = true
 
@@ -44,16 +41,15 @@ class EditProfileActivity : AppCompatActivity() {
         }
 
         progress = ProgressManager(this)
-        firstRun = intent.getBooleanExtra(Extras.FIRST_RUN, false)
         user = AuthManager(this).currentUser
         isStudent = user?.role == null || user?.role == Roles.STUDENT
 
         setSupportActionBar(binding.appBarMain.toolbar)
-        supportActionBar?.title = getString(if (firstRun) R.string.title_create_profile else R.string.title_edit_profile_screen)
-        supportActionBar?.setDisplayHomeAsUpEnabled(!firstRun)
+        supportActionBar?.title = getString(R.string.title_edit_profile_screen)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        val currentAvatar = if (firstRun) ProgressManager.AVATARS.first() else progress.avatar
-        val currentForm = if (firstRun) ProgressManager.FORMS.first() else progress.form
+        val currentAvatar = progress.avatar
+        val currentForm = progress.form
 
         addAvatarChips(binding.chipGroupAvatar, currentAvatar)
         addChoiceChips(binding.chipGroupForm, ProgressManager.FORMS, currentForm, textSize = 15f)
@@ -68,20 +64,13 @@ class EditProfileActivity : AppCompatActivity() {
             binding.chipGroupForm.visibility = View.GONE
         }
 
-        if (firstRun) {
-            binding.buttonSave.setText(R.string.btn_start_learning)
-            // Name from sign up
-            val auth = AuthManager(this)
-            auth.currentEmail?.let { binding.editName.setText(auth.nameFor(it)) }
-        } else {
-            // Name from the users table
-            val name = user?.name ?: progress.name
-            binding.textWelcome.text = name
-            binding.textWelcomeSub.text = if (isStudent) "${progress.form} • ${progress.school}" else user?.role
-            binding.editName.setText(name)
-            binding.editSchool.setText(progress.school)
-            binding.buttonSave.setText(R.string.btn_save_profile)
-        }
+        // Name from the users table
+        val name = user?.name ?: progress.name
+        binding.textWelcome.text = name
+        binding.textWelcomeSub.text = if (isStudent) progress.form else user?.role
+        binding.editName.setText(name)
+        binding.editSchool.setText(progress.school)
+        binding.buttonSave.setText(R.string.btn_save_profile)
 
         binding.buttonSave.setOnClickListener { saveProfile() }
     }
@@ -143,11 +132,9 @@ class EditProfileActivity : AppCompatActivity() {
         val name = binding.editName.text?.toString()?.trim().orEmpty()
         val school = binding.editSchool.text?.toString()?.trim().orEmpty()
 
+        // School is optional
         binding.inputName.error = if (name.isEmpty()) getString(R.string.error_name) else null
-        // School is required for students only
-        val schoolMissing = isStudent && school.isEmpty()
-        binding.inputSchool.error = if (schoolMissing) getString(R.string.error_school) else null
-        if (name.isEmpty() || schoolMissing) return
+        if (name.isEmpty()) return
 
         val avatar = selectedAvatar(binding.chipGroupAvatar) ?: ProgressManager.AVATARS.first()
         val form = selectedText(binding.chipGroupForm) ?: ProgressManager.FORMS.first()
@@ -155,12 +142,6 @@ class EditProfileActivity : AppCompatActivity() {
         // Keep the name in the users table the same
         user?.let { DatabaseHelper(this).updateUser(it.id, name, it.role) }
         Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
-
-        if (firstRun) {
-            // Explicit intent
-            val explicitIntent = Intent(this, MainActivity::class.java)
-            startActivity(explicitIntent)
-        }
         finish()
     }
 

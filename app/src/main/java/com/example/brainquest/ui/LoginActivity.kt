@@ -71,13 +71,10 @@ class LoginActivity : AppCompatActivity() {
         }
 
         val progress = ProgressManager(this)
+        progress.ensureProfile(AuthManager(this).currentUser?.name.orEmpty())
+        Toast.makeText(this, getString(R.string.login_success, progress.firstName), Toast.LENGTH_SHORT).show()
         // Explicit intent
-        val explicitIntent = if (progress.hasProfile()) {
-            Toast.makeText(this, getString(R.string.login_success, progress.firstName), Toast.LENGTH_SHORT).show()
-            Intent(this, MainActivity::class.java)
-        } else {
-            Intent(this, EditProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
-        }
+        val explicitIntent = Intent(this, MainActivity::class.java)
         startActivity(explicitIntent)
         finish()
     }

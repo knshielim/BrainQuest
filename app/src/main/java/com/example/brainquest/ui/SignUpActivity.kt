@@ -7,8 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.brainquest.MainActivity
 import com.example.brainquest.R
 import com.example.brainquest.data.AuthManager
+import com.example.brainquest.data.ProgressManager
 import com.example.brainquest.data.Roles
 import com.example.brainquest.databinding.ActivitySignupBinding
 
@@ -63,7 +65,9 @@ class SignUpActivity : AppCompatActivity() {
         val explicitIntent = if (role == Roles.TEACHER) {
             Intent(this, TeacherActivity::class.java)
         } else {
-            Intent(this, EditProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
+            // Students go straight to Home and can edit their profile later
+            ProgressManager(this).ensureProfile(name)
+            Intent(this, MainActivity::class.java)
         }
         explicitIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(explicitIntent)

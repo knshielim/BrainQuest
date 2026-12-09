@@ -27,7 +27,6 @@ object Extras {
     const val CLASS_ID = "extra_class_id"
     const val STUDENT_ID = "extra_student_id"
     const val TEACHER_ID = "extra_teacher_id"
-    const val FIRST_RUN = "extra_first_run"
     const val CORRECT = "extra_correct"
     const val TOTAL = "extra_total"
     const val POINTS = "extra_points"
