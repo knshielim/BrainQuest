@@ -169,36 +169,6 @@
                     android:maxLength="160" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Content box -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/inputContent"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/hint_lesson_content"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editContent"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:minLines="6" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/content_help"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
             <!-- Key points box -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/inputKeyPoints"
@@ -221,12 +191,82 @@
                     android:minLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- flashcards -->
+            <TextView
+                style="@style/TextAppearance.BrainQuest.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/flashcards" />
+
+            <TextView
+                style="@style/TextAppearance.BrainQuest.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/flashcards_help" />
+
+            <!-- Boxes -->
+            <LinearLayout
+                android:id="@+id/containerFlashcards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+
+            <!-- Add button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonAddFlashcard"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/add_flashcard"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="textStart"
+                app:iconTint="@color/primary" />
+
+            <!-- quiz_questions -->
+            <TextView
+                style="@style/TextAppearance.BrainQuest.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/quiz_questions" />
+
+            <TextView
+                style="@style/TextAppearance.BrainQuest.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/questions_help" />
+
+            <!-- Boxes -->
+            <LinearLayout
+                android:id="@+id/containerQuestions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+
+            <!-- Add button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonAddQuestion"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/add_question"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="textStart"
+                app:iconTint="@color/primary" />
+
             <!-- Buttons -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonSaveLesson"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="24dp"
                 android:text="@string/save_lesson"
                 app:cornerRadius="14dp" />
 
@@ -245,59 +285,6 @@
                 app:iconTint="@color/wrong"
                 app:strokeColor="@color/wrong"
                 tools:visibility="visible" />
-
-            <!-- Practice exercises -->
-            <LinearLayout
-                android:id="@+id/sectionExercises"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <TextView
-                    style="@style/TextAppearance.BrainQuest.Title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/practice_exercises" />
-
-                <TextView
-                    style="@style/TextAppearance.BrainQuest.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/exercises_help" />
-
-                <!-- Empty message -->
-                <TextView
-                    android:id="@+id/textNoExercises"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/no_exercises_yet"
-                    android:textColor="@color/text_secondary" />
-
-                <!-- RecyclerView -->
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerExercises"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:nestedScrollingEnabled="false" />
-
-                <!-- Button -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonAddExercise"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/add_exercise"
-                    app:cornerRadius="14dp"
-                    app:icon="@drawable/ic_add"
-                    app:iconGravity="textStart"
-                    app:iconTint="@color/primary" />
-            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

@@ -43,8 +43,8 @@ class AdminActivity : AppCompatActivity() {
 
         // App bar
         setSupportActionBar(binding.appBarMain.toolbar)
-        supportActionBar?.title = getString(R.string.admin_title)
-        supportActionBar?.subtitle = auth.currentUser?.name
+        supportActionBar?.title = getString(R.string.app_name)
+        supportActionBar?.subtitle = "Admin • ${auth.currentUser?.name}"
 
         // Bottom navigation
         bottomNavigationView = binding.bottomNavigation
@@ -94,21 +94,41 @@ class AdminActivity : AppCompatActivity() {
         bottomNavigationView.selectedItemId = itemId
     }
 
-    // Options menu
+    // Options menu (same menu as the student page)
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.admin_menu, menu)
+        menuInflater.inflate(R.menu.main, menu)
+        // Student-only items
+        menu?.findItem(R.id.action_profile)?.isVisible = false
+        menu?.findItem(R.id.action_reset)?.isVisible = false
+        // Admin reads feedback in the Feedback tab
+        menu?.findItem(R.id.action_contact)?.isVisible = false
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_admin_add_lesson -> {
-                // Explicit intent
-                val explicitIntent = Intent(this, LessonEditorActivity::class.java)
-                startActivity(explicitIntent)
+            R.id.action_share -> {
+                // Implicit intent
+                shareText(
+                    getString(R.string.app_name),
+                    "Learn Cambridge IGCSE subjects the fun way with BrainQuest! 🧠"
+                )
                 return true
             }
-            R.id.action_admin_logout -> {
+            R.id.action_help -> {
+                // Implicit intent
+                openUrl("https://www.khanacademy.org/")
+                return true
+            }
+            R.id.action_about -> {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.about_title)
+                    .setMessage(R.string.about_msg)
+                    .setPositiveButton(R.string.close, null)
+                    .show()
+                return true
+            }
+            R.id.action_logout -> {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.logout_title)
                     .setNegativeButton(R.string.cancel, null)
@@ -119,11 +139,12 @@ class AdminActivity : AppCompatActivity() {
                     .show()
                 return true
             }
-            R.id.action_admin_about -> {
+            R.id.action_exit -> {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.about_title)
-                    .setMessage(R.string.about_msg)
-                    .setPositiveButton(R.string.close, null)
+                    .setTitle(R.string.exit_title)
+                    .setMessage(R.string.exit_msg)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.exit) { _, _ -> finishAffinity() }
                     .show()
                 return true
             }

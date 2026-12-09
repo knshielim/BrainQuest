@@ -95,7 +95,6 @@ class TeacherActivity : AppCompatActivity() {
         menuInflater.inflate(R.menu.main, menu)
         // Student-only items
         menu?.findItem(R.id.action_profile)?.isVisible = false
-        menu?.findItem(R.id.action_my_lessons)?.isVisible = false
         menu?.findItem(R.id.action_reset)?.isVisible = false
         return true
     }

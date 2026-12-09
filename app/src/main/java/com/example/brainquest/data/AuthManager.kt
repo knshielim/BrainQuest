@@ -27,7 +27,7 @@ class AuthManager(context: Context) {
     fun nameFor(email: String): String = db.getUserByEmail(normalise(email))?.name.orEmpty()
 
     // Sign up
-    fun signUp(name: String, email: String, password: String, confirm: String, role: String, adminCode: String): String? {
+    fun signUp(name: String, email: String, password: String, confirm: String, role: String): String? {
         val mail = normalise(email)
         val error = when {
             name.isBlank() -> "Please enter your name"
@@ -35,7 +35,7 @@ class AuthManager(context: Context) {
             db.getUserByEmail(mail) != null -> "An account with this e-mail already exists"
             password.length < MIN_PASSWORD -> "Password must be at least $MIN_PASSWORD characters"
             password != confirm -> "Passwords do not match"
-            role == Roles.ADMIN && adminCode != ADMIN_CODE -> "Wrong admin code"
+            role == Roles.ADMIN -> "Admin accounts are made by an admin"
             else -> null
         }
         if (error != null) return error
@@ -43,6 +43,8 @@ class AuthManager(context: Context) {
         if (db.addUser(name.trim(), mail, PasswordHasher.newHash(password), role) == -1L) {
             return "Could not create the account"
         }
+        // Fresh start (clears old progress saved for this e-mail)
+        appContext.deleteSharedPreferences(progressFileForEmail(mail))
         prefs.edit { putString(KEY_CURRENT, mail) }
         return null
     }
@@ -67,9 +69,6 @@ class AuthManager(context: Context) {
         private const val PREFS_NAME = "brainquest_accounts"
         private const val KEY_CURRENT = "current_user"
         const val MIN_PASSWORD = 6
-
-        // Admin code
-        const val ADMIN_CODE = "BQADMIN"
 
         // Progress file
         fun progressFileFor(context: Context): String {

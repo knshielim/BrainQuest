@@ -1,6 +1,5 @@
 package com.example.brainquest.ui
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
@@ -12,19 +11,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.brainquest.R
-import com.example.brainquest.adapter.ExerciseAdapter
 import com.example.brainquest.data.AuthManager
 import com.example.brainquest.data.DatabaseHelper
-import com.example.brainquest.data.Exercise
+import com.example.brainquest.data.Flashcard
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
+import com.example.brainquest.data.Question
 import com.example.brainquest.data.Roles
 import com.example.brainquest.data.SchoolClass
 import com.example.brainquest.databinding.ActivityLessonEditorBinding
+import com.example.brainquest.databinding.ItemEditFlashcardBinding
+import com.example.brainquest.databinding.ItemEditQuestionBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 // Lesson editor
 class LessonEditorActivity : AppCompatActivity() {
@@ -55,9 +56,14 @@ class LessonEditorActivity : AppCompatActivity() {
         }
     }
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var dataList: ArrayList<Exercise>
-    private lateinit var exerciseAdapter: ExerciseAdapter
+    // Boxes on screen
+    private val cardBoxes = arrayListOf<ItemEditFlashcardBinding>()
+    private val questionBoxes = arrayListOf<QuestionBox>()
+
+    // Question box (exerciseId is null for a new question)
+    private class QuestionBox(val exerciseId: Long?, val box: ItemEditQuestionBinding)
+
+    private val answerButtons = listOf(R.id.radioA, R.id.radioB, R.id.radioC, R.id.radioD)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,37 +101,68 @@ class LessonEditorActivity : AppCompatActivity() {
             pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
 
-        // RecyclerView
-        recyclerView = findViewById(R.id.recyclerExercises)
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.setHasFixedSize(false) // Not fixed (inside scroll)
-        dataList = arrayListOf<Exercise>()
-        exerciseAdapter = ExerciseAdapter(dataList) { exercise ->
-            // Explicit intent
-            val explicitIntent = Intent(this, ExerciseEditorActivity::class.java)
-            explicitIntent.putExtra(Extras.LESSON_ID, exercise.lessonId)
-            explicitIntent.putExtra(Extras.EXERCISE_ID, exercise.id)
-            startActivity(explicitIntent)
-        }
-        recyclerView.adapter = exerciseAdapter
-
-        if (current != null) fillForm(current)
+        if (current != null) fillForm(current) else addCardBox(null)
         showMode()
 
         // Buttons
+        binding.buttonAddFlashcard.setOnClickListener { addCardBox(null, focus = true) }
+        binding.buttonAddQuestion.setOnClickListener { addQuestionBox(null, null, focus = true) }
         binding.buttonSaveLesson.setOnClickListener { saveLesson() }
         binding.buttonDeleteLesson.setOnClickListener { confirmDelete() }
-        binding.buttonAddExercise.setOnClickListener {
-            // Explicit intent
-            val explicitIntent = Intent(this, ExerciseEditorActivity::class.java)
-            explicitIntent.putExtra(Extras.LESSON_ID, lesson?.id)
-            startActivity(explicitIntent)
-        }
     }
 
-    override fun onResume() {
-        super.onResume()
-        getData()
+    // Add a flashcard box
+    private fun addCardBox(card: Flashcard?, focus: Boolean = false) {
+        val box = ItemEditFlashcardBinding.inflate(layoutInflater, binding.containerFlashcards, false)
+        box.root.isSaveFromParentEnabled = false // Boxes are rebuilt from the database
+        if (card != null) {
+            box.editHeading.setText(card.heading)
+            box.editCardText.setText(card.text)
+        }
+        box.buttonRemoveCard.setOnClickListener {
+            binding.containerFlashcards.removeView(box.root)
+            cardBoxes.remove(box)
+            numberBoxes()
+        }
+        binding.containerFlashcards.addView(box.root)
+        cardBoxes.add(box)
+        numberBoxes()
+        if (focus) box.editHeading.requestFocus()
+    }
+
+    // Add a question box
+    private fun addQuestionBox(exerciseId: Long?, question: Question?, focus: Boolean = false) {
+        val box = ItemEditQuestionBinding.inflate(layoutInflater, binding.containerQuestions, false)
+        box.root.isSaveFromParentEnabled = false // Boxes are rebuilt from the database
+        if (question != null) {
+            box.editQuestion.setText(question.text)
+            box.editOptionA.setText(question.options[0])
+            box.editOptionB.setText(question.options[1])
+            box.editOptionC.setText(question.options[2])
+            box.editOptionD.setText(question.options[3])
+            box.radioAnswer.check(answerButtons[question.answerIndex])
+            box.editExplanation.setText(question.explanation)
+        }
+        val item = QuestionBox(exerciseId, box)
+        box.buttonRemoveQuestion.setOnClickListener {
+            binding.containerQuestions.removeView(box.root)
+            questionBoxes.remove(item)
+            numberBoxes()
+        }
+        binding.containerQuestions.addView(box.root)
+        questionBoxes.add(item)
+        numberBoxes()
+        if (focus) box.editQuestion.requestFocus()
+    }
+
+    // Box numbers
+    private fun numberBoxes() {
+        for (i in cardBoxes.indices) {
+            cardBoxes[i].textCardNumber.text = getString(R.string.flashcard_number, i + 1)
+        }
+        for (i in questionBoxes.indices) {
+            questionBoxes[i].box.textQuestionNumber.text = getString(R.string.question_number, i + 1)
+        }
     }
 
     // Subject dropdown
@@ -197,7 +234,9 @@ class LessonEditorActivity : AppCompatActivity() {
         if (classIndex >= 0) binding.spinnerClass.setSelection(classIndex + 1)
         binding.editTitle.setText(current.title)
         binding.editSummary.setText(current.summary)
-        binding.editContent.setText(current.content)
+        Flashcard.fromContent(current.content).forEach { addCardBox(it) }
+        if (cardBoxes.isEmpty()) addCardBox(null)
+        db.getExercises(current.id).forEach { addQuestionBox(it.id, it.toQuestion()) }
         binding.editKeyPoints.setText(current.keyPoints.joinToString("\n"))
     }
 
@@ -207,32 +246,77 @@ class LessonEditorActivity : AppCompatActivity() {
         supportActionBar?.title = getString(if (editing) R.string.title_edit_lesson else R.string.title_add_lesson)
         supportActionBar?.subtitle = lesson?.let { "by ${it.authorName}" }
         binding.buttonDeleteLesson.visibility = if (editing) View.VISIBLE else View.GONE
-        binding.sectionExercises.visibility = if (editing) View.VISIBLE else View.GONE
     }
 
-    // Get exercises
-    private fun getData() {
-        val id = lesson?.id ?: return
-        val exercises = db.getExercises(id)
-        dataList.clear()
-        for (i in exercises.indices) {
-            dataList.add(exercises[i])
+    // Required box
+    private fun required(input: TextInputLayout, edit: TextInputEditText): String? {
+        val text = edit.text?.toString()?.trim().orEmpty()
+        input.error = if (text.isEmpty()) getString(R.string.error_required) else null
+        return text.ifEmpty { null }
+    }
+
+    // Read the flashcard boxes (null = a box is not filled in)
+    private fun readCards(): List<Flashcard>? {
+        val cards = arrayListOf<Flashcard>()
+        var ok = true
+        for (box in cardBoxes) {
+            val heading = box.editHeading.text?.toString()?.trim().orEmpty()
+            val text = box.editCardText.text?.toString()?.trim().orEmpty()
+            box.inputCardText.error = null
+            if (heading.isEmpty() && text.isEmpty()) continue // Empty box: skipped
+            if (text.isEmpty()) {
+                box.inputCardText.error = getString(R.string.error_required)
+                ok = false
+            } else {
+                cards.add(Flashcard(heading, text))
+            }
         }
-        exerciseAdapter.notifyDataSetChanged()
-        binding.textNoExercises.visibility = if (dataList.isEmpty()) View.VISIBLE else View.GONE
+        return if (ok) cards else null
     }
 
-    // Save
+    // Read the question boxes (null = a box is not filled in)
+    private fun readQuestions(): List<Pair<Long?, Question>>? {
+        val questions = arrayListOf<Pair<Long?, Question>>()
+        var ok = true
+        for (item in questionBoxes) {
+            val box = item.box
+            val edits = listOf(box.editQuestion, box.editOptionA, box.editOptionB, box.editOptionC, box.editOptionD)
+            if (edits.all { it.text.isNullOrBlank() } && box.editExplanation.text.isNullOrBlank()) continue // Empty box: skipped
+            val question = required(box.inputQuestion, box.editQuestion)
+            val a = required(box.inputOptionA, box.editOptionA)
+            val b = required(box.inputOptionB, box.editOptionB)
+            val c = required(box.inputOptionC, box.editOptionC)
+            val d = required(box.inputOptionD, box.editOptionD)
+            if (question == null || a == null || b == null || c == null || d == null) {
+                ok = false
+                continue
+            }
+            val answerIndex = answerButtons.indexOf(box.radioAnswer.checkedRadioButtonId).coerceAtLeast(0)
+            val explanation = box.editExplanation.text?.toString()?.trim().orEmpty()
+            questions.add(item.exerciseId to Question(question, listOf(a, b, c, d), answerIndex, explanation))
+        }
+        return if (ok) questions else null
+    }
+
+    // Save lesson, flashcards and questions
     private fun saveLesson() {
         val title = binding.editTitle.text?.toString()?.trim().orEmpty()
         val summary = binding.editSummary.text?.toString()?.trim().orEmpty()
-        val content = binding.editContent.text?.toString()?.trim().orEmpty()
         val keyPoints = binding.editKeyPoints.text?.toString().orEmpty()
             .split("\n").map { it.trim() }.filter { it.isNotEmpty() }
 
         binding.inputTitle.error = if (title.isEmpty()) getString(R.string.error_required) else null
-        binding.inputContent.error = if (content.isEmpty()) getString(R.string.error_required) else null
-        if (title.isEmpty() || content.isEmpty()) return
+        val cards = readCards()
+        val questions = readQuestions()
+        if (title.isEmpty() || cards == null || questions == null) {
+            Toast.makeText(this, R.string.error_fill_boxes, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (cards.isEmpty()) {
+            Toast.makeText(this, R.string.error_no_flashcards, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val content = Flashcard.toContent(cards)
 
         val subjectId = LearningRepository.subjects[binding.spinnerSubject.selectedItemPosition].id
         val upload = uploadedPath
@@ -240,6 +324,7 @@ class LessonEditorActivity : AppCompatActivity() {
         val classId = selectedClassId()
         val current = lesson
 
+        val lessonId: String
         if (current == null) {
             // Add lesson
             val newLesson = Lesson(
@@ -247,23 +332,27 @@ class LessonEditorActivity : AppCompatActivity() {
                 subjectId = subjectId, title = title, summary = summary, content = content,
                 keyPoints = keyPoints, imageRes = 0, createdBy = auth.currentUserId, classId = classId
             )
-            if (db.addLesson(newLesson, imageName, auth.currentUserId)) {
-                Toast.makeText(this, R.string.lesson_added, Toast.LENGTH_LONG).show()
-                lesson = db.getLesson(newLesson.id)
-                showMode()
-                getData()
-            }
+            if (!db.addLesson(newLesson, imageName, auth.currentUserId)) return
+            lessonId = newLesson.id
         } else {
             // Update lesson
             val updated = current.copy(
                 subjectId = subjectId, title = title, summary = summary, content = content,
                 keyPoints = keyPoints, classId = classId
             )
-            if (db.updateLesson(updated, imageName)) {
-                Toast.makeText(this, R.string.lesson_saved, Toast.LENGTH_SHORT).show()
-                finish()
-            }
+            if (!db.updateLesson(updated, imageName)) return
+            lessonId = current.id
         }
+
+        // Questions: delete removed boxes, update old ones, add new ones
+        val kept = questions.mapNotNull { it.first }
+        db.getExercises(lessonId).filter { it.id !in kept }.forEach { db.deleteExercise(it.id) }
+        for ((exerciseId, question) in questions) {
+            if (exerciseId == null) db.addExercise(lessonId, question) else db.updateExercise(exerciseId, question)
+        }
+
+        Toast.makeText(this, if (current == null) R.string.lesson_added else R.string.lesson_saved, Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     // Delete lesson

@@ -66,21 +66,9 @@
             android:exported="false"
             android:parentActivityName=".ui.LessonActivity" />
 
-        <!-- My Lessons -->
-        <activity
-            android:name=".ui.ManageLessonsActivity"
-            android:exported="false"
-            android:parentActivityName=".MainActivity" />
-
         <!-- Lesson editor -->
         <activity
             android:name=".ui.LessonEditorActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <!-- Exercise editor -->
-        <activity
-            android:name=".ui.ExerciseEditorActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

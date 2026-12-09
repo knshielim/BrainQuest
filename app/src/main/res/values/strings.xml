@@ -132,10 +132,8 @@
     <string name="role_student">Student</string>
     <string name="role_teacher">Teacher</string>
     <string name="role_admin">Admin</string>
-    <string name="hint_admin_code">Admin code</string>
 
     <!-- My lessons (user page) -->
-    <string name="menu_my_lessons">My Lessons</string>
     <string name="available_lessons">Available Lessons</string>
     <string name="lessons_hint_user">Browse every lesson, or add your own lessons and practice exercises. Tap a lesson you made to update or delete it.</string>
     <string name="lessons_hint_admin">All lessons in the database. Tap any lesson to update or delete it, or add a new one.</string>
@@ -160,26 +158,31 @@
     <string name="all_my_classes">All my classes</string>
     <string name="hint_lesson_title">Lesson title</string>
     <string name="hint_lesson_summary">Short description</string>
-    <string name="hint_lesson_content">Lesson content</string>
-    <string name="content_help">Leave a blank line between points. Each point becomes one flashcard. Start a point with a short label and a colon (e.g. “Bounds: …”) to give the card a heading.</string>
     <string name="hint_key_points">Key points (one per line)</string>
     <string name="save_lesson">Save Lesson</string>
     <string name="delete_lesson">Delete Lesson</string>
-    <string name="practice_exercises">Practice Exercises</string>
-    <string name="exercises_help">The first exercise is the lesson\'s Quick Practice. All exercises are also added to the subject quiz.</string>
-    <string name="no_exercises_yet">No exercises yet.</string>
-    <string name="add_exercise">Add Exercise</string>
     <string name="lesson_saved">Lesson saved</string>
-    <string name="lesson_added">Lesson added. You can now add practice exercises below.</string>
     <string name="lesson_deleted">Lesson deleted</string>
     <string name="delete_lesson_title">Delete this lesson?</string>
     <string name="delete_lesson_msg">The lesson and all its practice exercises will be removed from the database.</string>
     <string name="error_required">Please fill this in</string>
     <string name="delete">Delete</string>
 
-    <!-- Exercise editor -->
-    <string name="title_add_exercise">Add Exercise</string>
-    <string name="title_edit_exercise">Update Exercise</string>
+    <!-- Flashcard and question boxes -->
+    <string name="flashcards_help">Each box is one flashcard. Students swipe through the cards in the lesson.</string>
+    <string name="add_flashcard">Add Flashcard</string>
+    <string name="remove_flashcard">Remove flashcard</string>
+    <string name="hint_card_heading">Heading (optional)</string>
+    <string name="hint_card_text">Card text</string>
+    <string name="flashcard_number">Flashcard %1$d</string>
+    <string name="error_fill_boxes">Please fill in the boxes marked in red</string>
+    <string name="error_no_flashcards">Add at least one flashcard</string>
+    <string name="quiz_questions">Quiz Questions</string>
+    <string name="questions_help">Each box is one question. The first is the lesson\'s Quick Practice, and all are added to the subject quiz.</string>
+    <string name="add_question">Add Question</string>
+    <string name="remove_question">Remove question</string>
+    <string name="question_number">Question %1$d</string>
+    <string name="lesson_added">Lesson added</string>
     <string name="hint_question">Question</string>
     <string name="hint_option_a">Option A</string>
     <string name="hint_option_b">Option B</string>
@@ -187,11 +190,6 @@
     <string name="hint_option_d">Option D</string>
     <string name="label_correct_answer">Correct answer</string>
     <string name="hint_explanation">Explanation (shown after answering)</string>
-    <string name="save_exercise">Save Exercise</string>
-    <string name="delete_exercise">Delete Exercise</string>
-    <string name="exercise_saved">Exercise saved</string>
-    <string name="exercise_deleted">Exercise deleted</string>
-    <string name="delete_exercise_title">Delete this exercise?</string>
 
     <!-- Admin page -->
     <string name="admin_title">Admin Page</string>

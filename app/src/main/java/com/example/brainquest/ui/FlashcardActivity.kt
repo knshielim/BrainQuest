@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.R
 import com.example.brainquest.data.DatabaseHelper
+import com.example.brainquest.data.Flashcard
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.Lesson
 import com.example.brainquest.databinding.ActivityFlashcardBinding
@@ -86,18 +87,9 @@ class FlashcardActivity : AppCompatActivity() {
         showCard(0)
     }
 
-    // Make flashcards
+    // Make flashcards (one per box in the lesson editor)
     private fun makeCards(content: String): List<Card> =
-        content.split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }.map { paragraph ->
-            val firstLine = paragraph.substringBefore("\n")
-            val colon = firstLine.indexOf(':')
-            if (colon in 1..45) {
-                val body = (firstLine.substring(colon + 1).trim() + "\n" + paragraph.substringAfter("\n", "")).trim()
-                Card(firstLine.substring(0, colon), body)
-            } else {
-                Card(null, paragraph)
-            }
-        }
+        Flashcard.fromContent(content).map { Card(it.heading.ifEmpty { null }, it.text) }
 
     // Swipe
     @SuppressLint("ClickableViewAccessibility")

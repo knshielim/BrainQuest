@@ -141,3 +141,31 @@ data class QuizRecord(
     val stars: Int,
     val timestamp: Long
 )
+
+// Flashcard (one box in the lesson editor)
+data class Flashcard(val heading: String, val text: String) {
+
+    companion object {
+        // Lesson content → flashcards (cards are split by a blank line)
+        fun fromContent(content: String): List<Flashcard> =
+            content.split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }.map { paragraph ->
+                val firstLine = paragraph.substringBefore("\n")
+                val colon = firstLine.indexOf(':')
+                if (colon in 1..45) {
+                    val text = (firstLine.substring(colon + 1).trim() + "\n" + paragraph.substringAfter("\n", "")).trim()
+                    Flashcard(firstLine.substring(0, colon).trim(), text)
+                } else {
+                    Flashcard("", paragraph)
+                }
+            }
+
+        // Flashcards → lesson content
+        fun toContent(cards: List<Flashcard>): String =
+            cards.joinToString("\n\n") { card ->
+                // No blank lines inside one card
+                val text = card.text.trim().replace(Regex("\n\\s*\n+"), "\n")
+                val heading = card.heading.replace(":", "").trim()
+                if (heading.isEmpty()) text else "$heading: $text"
+            }
+    }
+}
