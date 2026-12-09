@@ -18,6 +18,12 @@ object DemoData {
     private const val MATHS = "0580/22 May/June 2022"
     private const val ECON = "0455/12 May/June 2022"
     private const val ACC = "0452/12 May/June 2022"
+    private const val BUS = "0450/12 May/June 2022"
+    private const val CS = "0478/12 May/June 2022"
+    private const val ICT = "0417/12 May/June 2022"
+    private const val ENG = "0500/12 May/June 2022"
+    private const val HIST = "0470/12 May/June 2022"
+    private const val GEO = "0460/22 May/June 2022"
 
     // Teacher: subject and the homerooms they teach (one class per homeroom)
     private class Teacher(val name: String, val subject: String, val homerooms: List<String>) {
@@ -366,6 +372,198 @@ object DemoData {
                 Question("A bank continues to operate loss-making branches. Which objective is it trying to achieve?", listOf("growth", "efficiency", "profit maximisation", "social welfare"), 3, "It keeps a service for the community. ($ECON, Q13)"),
                 Question("The price of a currency in a fixed exchange rate system is reduced. What is this called?", listOf("appreciation", "depreciation", "devaluation", "revaluation"), 2, "Depreciation is the floating-rate term. ($ECON, Q27)"),
                 Question("What is most likely to result from a fall in the value of a country's currency?", listOf("A trade in goods surplus will fall.", "Export prices will rise.", "Import prices will rise.", "The inflation rate will fall."), 2, "More domestic currency is needed to buy foreign goods. ($ECON, Q29)")
+            )
+        ),
+        // Business Studies (Andrew Setiawan)
+        TeacherLesson(
+            id = "teacher_bus_finance", teacher = "Andrew Setiawan", subjectId = "business",
+            title = "Starting a Business & Finance",
+            summary = "Entrepreneurs, opportunity cost, liabilities, assets, liquidity and break-even.",
+            cards = listOf(
+                Flashcard("Entrepreneur", "A person who takes the financial risk of starting and managing a new business."),
+                Flashcard("Opportunity cost", "The next best alternative given up when a choice is made."),
+                Flashcard("Current liabilities", "Short-term debts of a business that must be repaid within one year."),
+                Flashcard("Non-current assets", "Items kept for more than a year, e.g. land, buildings, machinery and vehicles."),
+                Flashcard("Liquidity", "Having enough cash to pay day-to-day expenses and short-term debts. It helps the business survive."),
+                Flashcard("Break-even", "Break-even output = fixed costs ÷ (selling price − variable cost per unit).")
+            ),
+            keyPoints = listOf(
+                "Entrepreneurs take the risk",
+                "Current liabilities: repaid within 1 year",
+                "Break-even = fixed costs ÷ contribution per unit"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("What is an entrepreneur?", listOf("a person who lends money to a business", "a person who takes the risk of starting a new business", "a manager employed to run a large company", "a shareholder who receives dividends"), 1, "The key ideas are starting a business and taking a risk. ($BUS, Q4a)"),
+                Question("What is meant by 'opportunity cost'?", listOf("the next best alternative given up", "the total cost of starting a business", "the cost of borrowing money", "the price of a product on sale"), 0, "It is what you give up by choosing something else. ($BUS, Q4b)"),
+                Question("What are 'current liabilities'?", listOf("items owned by the business for more than a year", "money owed to the business by customers", "short-term debts to be repaid within one year", "the profit kept in the business"), 2, "Current liabilities are debts due within a year. ($BUS, Q1a)"),
+                Question("Which is an example of a non-current asset?", listOf("cash", "inventory of flowers", "a delivery vehicle", "a bank overdraft"), 2, "Vehicles, land and machinery are kept for more than a year. ($BUS, Q1b)"),
+                Question("Why is liquidity important to a business?", listOf("It increases the price of its products.", "It means it can pay its day-to-day expenses and short-term debts.", "It reduces the number of employees needed.", "It removes the need for a statement of financial position."), 1, "Without enough cash it may not survive. ($BUS, Q1c)"),
+                Question("A camera sells for \$120, variable cost is \$40 per unit and fixed costs are \$200 000. What is the break-even output?", listOf("1250 units", "1667 units", "2500 units", "5000 units"), 2, "200 000 ÷ (120 − 40) = 2500 units. ($BUS, Q3b)")
+            )
+        ),
+        TeacherLesson(
+            id = "teacher_bus_people", teacher = "Andrew Setiawan", subjectId = "business",
+            title = "People, Motivation & the Environment",
+            summary = "Training, motivation, delegation and external influences on business.",
+            cards = listOf(
+                Flashcard("Off-the-job training", "Training that takes place away from the workplace, usually by specialist trainers, e.g. at a college."),
+                Flashcard("Why people work", "Not just money: job satisfaction, making friends, status and recognition, and reaching your potential."),
+                Flashcard("Financial rewards", "Higher wages, piece rate, bonuses, profit sharing and performance-related pay."),
+                Flashcard("Delegation", "Giving tasks to employees. Managers have more time for important tasks and employees feel more motivated."),
+                Flashcard("Environmental laws", "New laws can force a business to change machines or materials, pay fines or buy permits, raising its costs."),
+                Flashcard("Low unemployment", "More people have income so sales may rise, but it is harder to recruit and wages may need to rise.")
+            ),
+            keyPoints = listOf(
+                "Off-the-job = away from the workplace",
+                "Delegation frees managers' time",
+                "Low unemployment: more sales but higher wages"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("What is 'off-the-job training'?", listOf("training given by watching a colleague at work", "training that takes place away from the workplace", "an induction on the first day of work", "training only for managers"), 1, "It happens away from the workplace, e.g. at a college. ($BUS, Q2a)"),
+                Question("Which is a non-financial reason why people work?", listOf("wages", "bonuses", "job satisfaction", "profit sharing"), 2, "The others are all financial rewards. ($BUS, Q2b)"),
+                Question("Which is a financial reward used to motivate employees?", listOf("job rotation", "piece rate", "team working", "praise"), 1, "Piece rate pays workers per item made. ($BUS, Q2c)"),
+                Question("What is an advantage of managers using delegation?", listOf("Managers have more time to focus on important tasks.", "Managers keep full control of every task.", "Employees have less responsibility.", "It removes the need for training."), 0, "It reduces managers' workload and can motivate staff. ($BUS, Q1d)"),
+                Question("How might new environmental laws affect a bus manufacturer?", listOf("Its costs are likely to fall straight away.", "It may need to buy new machines or change materials, raising costs.", "It no longer needs to train employees.", "It can ignore how it disposes of waste."), 1, "New controls often increase costs and cash outflows. ($BUS, Q2d)"),
+                Question("Why might a fall in unemployment be a problem for a business?", listOf("Customers have less money to spend.", "It may be harder to recruit workers and wages may rise.", "Taxes on profits must fall.", "Demand for its products will fall."), 1, "There are fewer available workers, so labour costs can rise. ($BUS, Q2e)")
+            )
+        ),
+        // Computer Science & ICT (Natalie Gunadi)
+        TeacherLesson(
+            id = "teacher_cs_data", teacher = "Natalie Gunadi", subjectId = "cs",
+            title = "Binary, Hex, Logic & Storage",
+            summary = "Number conversions, logic gates, the internet and types of storage.",
+            cards = listOf(
+                Flashcard("Binary to denary", "Add the place values that have a 1. 000101010111 = 256 + 64 + 16 + 4 + 2 + 1 = 343."),
+                Flashcard("Hex to binary", "Each hex digit becomes 4 bits. D6 → D = 1101, 6 = 0110, so 11010110."),
+                Flashcard("Internet terms", "ISP: company that connects you to the internet. HTTP/HTTPS: protocol to send web page data. URL: text web address."),
+                Flashcard("Firewalls", "A firewall can be hardware or software. It checks traffic in and out and blocks websites that are not allowed."),
+                Flashcard("Storage", "Magnetic: read/write head, tracks and sectors. Optical: laser burns pits (CD, DVD, Blu-ray). Solid state: no moving parts, NAND/NOR."),
+                Flashcard("Logic", "XOR gives 1 when the inputs are different. NOT (B XOR C) is 1 when B and C are the same.")
+            ),
+            keyPoints = listOf(
+                "1 hex digit = 4 bits",
+                "Optical uses a laser; solid state has no moving parts",
+                "Firewalls: hardware or software"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("What is the denary value of the 12-bit binary number 000101010111?", listOf("343", "347", "687", "171"), 0, "256 + 64 + 16 + 4 + 2 + 1 = 343. ($CS, Q1b)"),
+                Question("Which 8-bit binary value stores the hexadecimal pair D6?", listOf("11010110", "11100110", "10110110", "01101101"), 0, "D = 1101 and 6 = 0110. ($CS, Q2a)"),
+                Question("What is the company that provides a user with a connection to the Internet?", listOf("web browser", "Internet Service Provider (ISP)", "web server", "router"), 1, "That is the definition of an ISP. ($CS, Q3a)"),
+                Question("Which statement about firewalls is true?", listOf("Firewalls can only be hardware-based.", "Firewalls can only be software-based.", "Firewalls can be hardware-based or software-based.", "Firewalls are only used on servers."), 2, "Both kinds exist. ($CS, Q3b)"),
+                Question("X = (A OR B) AND (NOT (B XOR C)) AND C. For which input is X = 1?", listOf("A=1, B=0, C=1", "A=0, B=1, C=1", "A=1, B=1, C=0", "A=0, B=0, C=1"), 1, "C must be 1 and B must equal C, so B = 1. X is 1 for 011 and 111. ($CS, Q5b)"),
+                Question("Which type of storage uses NAND and NOR technology?", listOf("magnetic", "optical", "solid state", "cloud"), 2, "Solid state (flash) memory uses NAND/NOR. ($CS, Q7b)")
+            )
+        ),
+        TeacherLesson(
+            id = "teacher_ict_systems", teacher = "Natalie Gunadi", subjectId = "ict",
+            title = "Devices, Networks & Safety",
+            summary = "Input and output devices, network devices, URLs, SSDs and spam.",
+            cards = listOf(
+                Flashcard("Input devices", "Put data into a computer, e.g. keyboard and digital camera. A monitor, speaker and 3D printer are outputs."),
+                Flashcard("Network devices", "Modem: data along a phone line. Router: connects a LAN to a WAN. Switch: sends data to a specific computer. NIC: lets a computer join a LAN."),
+                Flashcard("SSD vs HDD", "SSDs are faster and have no moving parts, but cost more per GB and have a limited number of writes."),
+                Flashcard("URLs", "https is the secure protocol. Then the domain name (e.g. www.cambridgeinternational.org), then folders and the file name."),
+                Flashcard("Spam", "Junk, unwanted emails sent in large numbers, used for advertising or phishing.")
+            ),
+            keyPoints = listOf(
+                "Router: LAN → WAN",
+                "Switch: to a specific computer",
+                "https = secure protocol"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("Which of these is an input device?", listOf("actuator", "digital camera", "monitor", "speaker"), 1, "The other input device listed was a keyboard. ($ICT, Q1)"),
+                Question("Which network device connects a LAN to a WAN?", listOf("modem", "router", "switch", "NIC"), 1, "A router joins different networks. ($ICT, Q3b)"),
+                Question("Which network device directs data to a specific computer on a LAN?", listOf("switch", "modem", "router", "hub"), 0, "A switch sends data only to the computer it is meant for. ($ICT, Q3c)"),
+                Question("Which device transmits data along an analogue telephone line?", listOf("NIC", "switch", "modem", "bridge"), 2, "A modem converts digital data for the phone line. ($ICT, Q3a)"),
+                Question("What is a disadvantage of an SSD compared with an HDD in a laptop?", listOf("It is slower to start up.", "It has moving parts that can break.", "It costs more per GB.", "It uses more power."), 2, "SSDs also have a limited number of writes. ($ICT, Q6)"),
+                Question("What does https mean in a URL?", listOf("a secure internet protocol", "the file name", "the domain name", "the folder name"), 0, "The s stands for secure. ($ICT, Q8d)"),
+                Question("What is spam?", listOf("a virus that deletes files", "unwanted junk email sent in large numbers", "a secure way to send attachments", "an email filter"), 1, "Spam fills inboxes and can be used for phishing. ($ICT, Q14a)")
+            )
+        ),
+        // English (Emily Hartanto)
+        TeacherLesson(
+            id = "teacher_eng_reading", teacher = "Emily Hartanto", subjectId = "english",
+            title = "Reading Skills: Kayaking",
+            summary = "Vocabulary in context and finding words in a text.",
+            cards = listOf(
+                Flashcard("Own words", "When asked to explain a phrase 'in your own words', explain every part of it, e.g. 'buoyant vessel' = a boat that floats."),
+                Flashcard("Synonyms", "Find a word in the text with the same meaning, e.g. 'seaworthy' = in a good enough condition to sail on the sea."),
+                Flashcard("Context clues", "Read the sentences around a word. 'Laughing at my incongruous image' shows the outfit looked odd and out of place."),
+                Flashcard("Writer's effects", "Calling a kayak 'an impertinent toy' next to 'sturdy' canoes suggests the kayak is too small and not serious enough.")
+            ),
+            keyPoints = listOf(
+                "Explain both parts of a phrase",
+                "Use the context around a word",
+                "Comparisons show the writer's opinion"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("What does 'buoyant vessel' mean?", listOf("a heavy ship", "a boat that floats", "a fast engine", "a sinking raft"), 1, "Buoyant = floats; vessel = boat. ($ENG, Q1b(i))"),
+                Question("What does 'pragmatic way' mean?", listOf("a practical method", "a dangerous route", "an old tradition", "a slow journey"), 0, "Pragmatic = practical or sensible; way = method. ($ENG, Q1b(ii))"),
+                Question("Which word suggests 'in a good enough condition to sail on the sea'?", listOf("buoyant", "sturdy", "seaworthy", "inflatable"), 2, "The text says she knew it was seaworthy. ($ENG, Q2a(iv))"),
+                Question("'My yellow colour scheme was reinforced…' What does 'reinforced' mean here?", listOf("weakened", "strengthened or made more obvious", "painted over", "hidden"), 1, "The new yellow gear added to the yellow look. ($ENG, Q2b(i))"),
+                Question("'Laughing at my incongruous image in the mirror.' What does 'incongruous' mean?", listOf("out of place or odd", "beautiful", "serious", "familiar"), 0, "She laughed because she looked strange. ($ENG, Q2b(iii))"),
+                Question("Which phrase means 'the towns were spread out a long way from each other'?", listOf("misty shores", "dotted far apart", "squeeze in a vacation", "enormous muzzle"), 1, "'Dotted far apart' shows the towns were scattered. ($ENG, Q2a(ii))")
+            )
+        ),
+        // History & Geography (Robert Sinaga)
+        TeacherLesson(
+            id = "teacher_hist_20th", teacher = "Robert Sinaga", subjectId = "history",
+            title = "WWI, the League & Germany",
+            summary = "The Triple Entente, shell shock, the League, the Dawes Plan and Potsdam.",
+            cards = listOf(
+                Flashcard("Triple Entente", "A friendly agreement (not an alliance) between Britain, France and Russia, formed by 1907 to balance the Triple Alliance."),
+                Flashcard("Shell shock", "A psychological condition suffered by soldiers, caused by constant shelling in the trenches."),
+                Flashcard("Germany and the League", "Germany was not allowed to join at first. It joined in 1926 after Locarno and got a permanent Council seat, then Hitler left in 1933."),
+                Flashcard("Dawes Plan (1924)", "An American loan of 800 million marks arranged by Charles Dawes. It helped Germany pay reparations and France left the Ruhr."),
+                Flashcard("League of German Maidens", "The girls' branch of the Hitler Youth. Girls learned domestic skills and were taught their role was to be mothers."),
+                Flashcard("Potsdam (1945)", "The Allies disagreed over Germany, reparations, elections in Poland and Eastern Europe.")
+            ),
+            keyPoints = listOf(
+                "Entente: Britain, France, Russia",
+                "Germany joined the League in 1926",
+                "Dawes Plan: US loan, 1924"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("Which countries made up the Triple Entente?", listOf("Germany, Austria-Hungary and Italy", "Britain, France and Russia", "Britain, France and the USA", "Russia, Serbia and France"), 1, "It balanced the Triple Alliance of Germany, Austria-Hungary and Italy. ($HIST, Q4a)"),
+                Question("What was 'shell shock'?", listOf("a type of artillery shell", "a psychological condition caused by constant shelling", "a shortage of ammunition", "a gas attack"), 1, "It was a mental breakdown caused by the strain of war. ($HIST, Q9a)"),
+                Question("When did Germany join the League of Nations?", listOf("1919", "1920", "1926", "1933"), 2, "Germany joined in 1926 after the Locarno Treaties. ($HIST, Q6a)"),
+                Question("What was the Dawes Plan?", listOf("a 1924 plan with an American loan to restart the German economy", "the 1919 peace treaty with Austria", "a Nazi plan to rearm Germany", "a plan to divide Berlin"), 0, "The loan helped Germany pay reparations. ($HIST, Q11a)"),
+                Question("What was the League of German Maidens (BDM)?", listOf("a women's trade union", "the girls' branch of the Hitler Youth", "a political party", "a nursing organisation"), 1, "Girls were taught domestic skills and Nazi beliefs. ($HIST, Q12a)"),
+                Question("Which was a main disagreement at the Potsdam Conference?", listOf("what to do with Germany and reparations", "whether to invade Normandy", "the creation of the League of Nations", "the unification of Italy"), 0, "They also disagreed over elections in Poland. ($HIST, Q7a)")
+            )
+        ),
+        TeacherLesson(
+            id = "teacher_geo_people", teacher = "Robert Sinaga", subjectId = "geography",
+            title = "Population, Hazards & Development",
+            summary = "Migration, ageing populations, volcanoes, tourism and employment.",
+            cards = listOf(
+                Flashcard("Migration distance", "More migrants come from nearby provinces. Fewer come from far away because the journey is longer and costs more."),
+                Flashcard("Migration problems", "Many migrants arriving in a city can cause unemployment and pressure on housing, schools and healthcare."),
+                Flashcard("Ageing population", "High-income countries have good healthcare, pensions, a good diet and a lower birth rate, so more people are over 65."),
+                Flashcard("Volcanic hazards", "Eruptions can cause earthquakes. People stay because they are prepared, used to it and attached to their homes."),
+                Flashcard("Tourism", "Brings jobs and income but can cause pollution, congestion, higher prices and loss of culture."),
+                Flashcard("Employment change", "Farm jobs fall because of mechanisation and better-paid jobs in towns, which leaves an older population in rural areas.")
+            ),
+            keyPoints = listOf(
+                "Distance reduces migration",
+                "Ageing: healthcare, pensions, low birth rate",
+                "Rural-urban migration leaves older people behind"
+            ),
+            image = "ill_default_lesson",
+            questions = listOf(
+                Question("Migrants to Shanghai from Zhejiang rose from 51 800 (1985–90) to 638 000 (1990–95). Which pattern does the data show?", listOf("Migration fell from all provinces.", "Zhejiang had the biggest increase in migrants.", "Sichuan sent the most migrants.", "Jiangsu had the biggest increase."), 1, "Zhejiang has the biggest increase; Sichuan sends the fewest. ($GEO, Q2a(ii))"),
+                Question("Why are there not many migrants from regions such as Sichuan?", listOf("It is a longer distance to travel.", "It has no cities.", "It is an island.", "It has the most jobs in China."), 0, "Sichuan is far from Shanghai, so travel costs more. ($GEO, Q2b)"),
+                Question("Which is an economic problem caused by many migrants arriving in a city?", listOf("lower house prices", "not enough jobs, causing unemployment", "fewer people using schools", "less traffic"), 1, "Also pressure on housing, healthcare and schools. ($GEO, Q2c)"),
+                Question("Why do many high-income countries have an ageing population?", listOf("high birth rates", "better healthcare and a lower birth rate", "more young migrants", "poor diet"), 1, "Pensions and a good diet also help people live longer. ($GEO, Q3c)"),
+                Question("On Hawaii in 2018, what caused the earthquakes?", listOf("a tsunami", "the eruption of the Kilauea volcano", "heavy rainfall", "a landslide"), 1, "The article links the earthquakes to the eruption. ($GEO, Q4a(i))"),
+                Question("Which is a problem caused by tourists?", listOf("more jobs", "more income for locals", "traffic congestion and pollution", "better roads"), 2, "The other options are benefits of tourism. ($GEO, Q5c)"),
+                Question("How may rural-urban migration affect the population of rural areas?", listOf("more young working-age people", "a higher birth rate", "an older population with fewer working-age people", "more males than females"), 2, "Young adults leave, so mostly older people remain. ($GEO, Q6d)")
             )
         )
     )
