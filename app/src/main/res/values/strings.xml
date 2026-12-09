@@ -148,7 +148,7 @@
     <string name="label_subject">Subject</string>
     <string name="label_picture">Picture</string>
     <string name="upload_picture">Upload Picture from Gallery</string>
-    <string name="picture_hint">The lesson uses its subject\'s picture until you upload your own.</string>
+    <string name="picture_hint">New lessons use the default BrainQuest picture until you upload your own.</string>
     <string name="picture_own">Your uploaded picture</string>
     <string name="picture_uploaded">Picture uploaded</string>
     <string name="picture_failed">Could not load that picture</string>

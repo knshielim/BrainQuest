@@ -2,7 +2,6 @@ package com.example.brainquest.ui
 
 import android.os.Bundle
 import android.view.View
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -37,7 +36,7 @@ class LessonEditorActivity : AppCompatActivity() {
     private var lesson: Lesson? = null
 
     // Picture: built-in picture name, or an uploaded picture
-    private var pictureName = ""
+    private var pictureName = DEFAULT_PICTURE
     private var uploadedPath: String? = null
 
     // Teacher's classes (first choice = all classes)
@@ -96,6 +95,7 @@ class LessonEditorActivity : AppCompatActivity() {
 
         setUpSubjectSpinner()
         setUpClassSpinner()
+        showPicture()
 
         // Upload button
         binding.buttonUploadPicture.setOnClickListener {
@@ -193,23 +193,6 @@ class LessonEditorActivity : AppCompatActivity() {
         val startSubject = intent.getStringExtra(Extras.SUBJECT_ID)
         val index = LearningRepository.subjects.indexOfFirst { it.id == startSubject }
         if (index >= 0) binding.spinnerSubject.setSelection(index)
-
-        binding.spinnerSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                // Default picture: the subject's picture
-                if (uploadedPath == null && (lesson == null || lesson?.subjectId != LearningRepository.subjects[position].id)) {
-                    pictureName = subjectPicture(position)
-                }
-                showPicture()
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
-    }
-
-    // Subject's picture
-    private fun subjectPicture(position: Int): String {
-        val res = LearningRepository.subjects[position].lessons.firstOrNull()?.imageRes ?: return ""
-        return resources.getResourceEntryName(res)
     }
 
     // Show the picture
@@ -401,6 +384,8 @@ class LessonEditorActivity : AppCompatActivity() {
     }
 
     companion object {
+        // Default picture for new lessons
+        private const val DEFAULT_PICTURE = "ill_default_lesson"
         private const val TAB_DETAILS = 0
         private const val TAB_FLASHCARDS = 1
         private const val TAB_QUIZ = 2
