@@ -86,7 +86,7 @@
 
                         <!-- Level -->
                         <TextView
-                            android:id="@+id/textStatLevel"
+                            android:id="@+id/textStat1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/primary"
@@ -95,6 +95,7 @@
                             tools:text="0" />
 
                         <TextView
+                            android:id="@+id/textStatLabel1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Level"
@@ -110,7 +111,7 @@
 
                         <!-- Points -->
                         <TextView
-                            android:id="@+id/textStatPoints"
+                            android:id="@+id/textStat2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/primary"
@@ -119,6 +120,7 @@
                             tools:text="0" />
 
                         <TextView
+                            android:id="@+id/textStatLabel2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Points"
@@ -134,7 +136,7 @@
 
                         <!-- Stars -->
                         <TextView
-                            android:id="@+id/textStatStars"
+                            android:id="@+id/textStat3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/primary"
@@ -143,6 +145,7 @@
                             tools:text="0" />
 
                         <TextView
+                            android:id="@+id/textStatLabel3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Stars"
@@ -158,7 +161,7 @@
 
                         <!-- Badges -->
                         <TextView
-                            android:id="@+id/textStatBadges"
+                            android:id="@+id/textStat4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/primary"
@@ -167,6 +170,7 @@
                             tools:text="0" />
 
                         <TextView
+                            android:id="@+id/textStatLabel4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Badges"
@@ -276,8 +280,9 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Year group -->
+                    <!-- Year group (students only) -->
                     <LinearLayout
+                        android:id="@+id/layoutForm"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
@@ -399,14 +404,16 @@
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
+                android:id="@+id/textClassesTitle"
                 style="@style/TextAppearance.BrainQuest.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="@string/profile_classes" />
 
-            <!-- My classes -->
+            <!-- Classes (students and teachers) -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardClasses"
                 style="@style/Widget.BrainQuest.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

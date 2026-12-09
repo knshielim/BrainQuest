@@ -582,6 +582,9 @@ object DemoData {
         for (teacher in teachers) {
             val teacherId = addUser(db, teacher.name, Roles.TEACHER, TEACHER_PASSWORD)
             teacherIds[teacher.name] = teacherId
+            // Ready-made profile (school and avatar)
+            val avatar = ProgressManager.AVATARS[teacherIds.size % ProgressManager.AVATARS.size]
+            ProgressManager.saveProfileFor(context, emailFor(teacher.name), teacher.name, ProgressManager.FORMS.first(), SCHOOL, avatar)
             for (className in teacher.classNames) {
                 val values = ContentValues()
                 values.put("teacher_id", teacherId)

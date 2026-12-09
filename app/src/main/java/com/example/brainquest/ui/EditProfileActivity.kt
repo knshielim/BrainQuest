@@ -14,7 +14,10 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.brainquest.MainActivity
 import com.example.brainquest.R
 import com.example.brainquest.data.AuthManager
+import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.ProgressManager
+import com.example.brainquest.data.Roles
+import com.example.brainquest.data.User
 import com.example.brainquest.databinding.ActivityEditProfileBinding
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -25,6 +28,8 @@ class EditProfileActivity : AppCompatActivity() {
     private lateinit var binding: ActivityEditProfileBinding
     private lateinit var progress: ProgressManager
     private var firstRun = false
+    private var user: User? = null
+    private var isStudent = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +44,9 @@ class EditProfileActivity : AppCompatActivity() {
         }
 
         progress = ProgressManager(this)
-        firstRun = intent.getBooleanExtra(Extras.FIRST_RUN, false) || !progress.hasProfile()
+        firstRun = intent.getBooleanExtra(Extras.FIRST_RUN, false)
+        user = AuthManager(this).currentUser
+        isStudent = user?.role == null || user?.role == Roles.STUDENT
 
         setSupportActionBar(binding.appBarMain.toolbar)
         supportActionBar?.title = getString(if (firstRun) R.string.title_create_profile else R.string.title_edit_profile_screen)
@@ -55,15 +62,23 @@ class EditProfileActivity : AppCompatActivity() {
             binding.imageAvatar.setImageResource(ProgressManager.avatarImageFor(selectedAvatar(group) ?: currentAvatar))
         }
 
+        // Year group is only for students
+        if (!isStudent) {
+            binding.textFormTitle.visibility = View.GONE
+            binding.chipGroupForm.visibility = View.GONE
+        }
+
         if (firstRun) {
             binding.buttonSave.setText(R.string.btn_start_learning)
             // Name from sign up
             val auth = AuthManager(this)
             auth.currentEmail?.let { binding.editName.setText(auth.nameFor(it)) }
         } else {
-            binding.textWelcome.text = progress.name
-            binding.textWelcomeSub.text = "${progress.form} • ${progress.school}"
-            binding.editName.setText(progress.name)
+            // Name from the users table
+            val name = user?.name ?: progress.name
+            binding.textWelcome.text = name
+            binding.textWelcomeSub.text = if (isStudent) "${progress.form} • ${progress.school}" else user?.role
+            binding.editName.setText(name)
             binding.editSchool.setText(progress.school)
             binding.buttonSave.setText(R.string.btn_save_profile)
         }
@@ -129,12 +144,16 @@ class EditProfileActivity : AppCompatActivity() {
         val school = binding.editSchool.text?.toString()?.trim().orEmpty()
 
         binding.inputName.error = if (name.isEmpty()) getString(R.string.error_name) else null
-        binding.inputSchool.error = if (school.isEmpty()) getString(R.string.error_school) else null
-        if (name.isEmpty() || school.isEmpty()) return
+        // School is required for students only
+        val schoolMissing = isStudent && school.isEmpty()
+        binding.inputSchool.error = if (schoolMissing) getString(R.string.error_school) else null
+        if (name.isEmpty() || schoolMissing) return
 
         val avatar = selectedAvatar(binding.chipGroupAvatar) ?: ProgressManager.AVATARS.first()
         val form = selectedText(binding.chipGroupForm) ?: ProgressManager.FORMS.first()
         progress.saveProfile(name, form, school, avatar)
+        // Keep the name in the users table the same
+        user?.let { DatabaseHelper(this).updateUser(it.id, name, it.role) }
         Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
 
         if (firstRun) {

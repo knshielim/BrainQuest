@@ -45,7 +45,6 @@ class TeacherActivity : AppCompatActivity() {
         // App bar
         setSupportActionBar(binding.appBarMain.toolbar)
         supportActionBar?.title = getString(R.string.teacher_title)
-        supportActionBar?.subtitle = auth.currentUser?.name
 
         // Bottom navigation
         bottomNavigationView = binding.bottomNavigation
@@ -90,17 +89,28 @@ class TeacherActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction().replace(R.id.frame_container, fragment).commit()
     }
 
+    // Name under the title (refreshed after Edit Profile)
+    override fun onResume() {
+        super.onResume()
+        supportActionBar?.subtitle = AuthManager(this).currentUser?.name
+    }
+
     // Options menu (same menu as the student page)
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main, menu)
-        // Student-only items
-        menu?.findItem(R.id.action_profile)?.isVisible = false
+        // Student-only item
         menu?.findItem(R.id.action_reset)?.isVisible = false
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.action_profile -> {
+                // Explicit intent
+                val explicitIntent = Intent(this, ProfileActivity::class.java)
+                startActivity(explicitIntent)
+                return true
+            }
             R.id.action_share -> {
                 // Implicit intent
                 shareText(
