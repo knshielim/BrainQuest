@@ -201,6 +201,8 @@
     <string name="admin_welcome_sub">Manage users, lessons and practice exercises.</string>
     <string name="admin_database_summary">Database summary</string>
     <string name="stat_users">Users</string>
+    <string name="stat_content">Learning content</string>
+    <string name="stat_inbox">Inbox</string>
     <string name="stat_students">Students</string>
     <string name="stat_teachers">Teachers</string>
     <string name="stat_admins">Admins</string>
