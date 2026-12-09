@@ -63,7 +63,7 @@ class SignUpActivity : AppCompatActivity() {
         val explicitIntent = if (role == Roles.TEACHER) {
             Intent(this, TeacherActivity::class.java)
         } else {
-            Intent(this, ProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
+            Intent(this, EditProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
         }
         explicitIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(explicitIntent)

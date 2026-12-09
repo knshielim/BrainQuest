@@ -11,8 +11,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.brainquest.R
 import com.example.brainquest.adapter.HistoryAdapter
-import com.example.brainquest.data.AuthManager
-import com.example.brainquest.data.DatabaseHelper
 import com.example.brainquest.data.LearningRepository
 import com.example.brainquest.data.ProgressManager
 import com.example.brainquest.data.QuizRecord
@@ -120,11 +118,6 @@ class ProgressFragment : Fragment() {
             if (notTried.isNotEmpty()) {
                 lines += "🧭 Not tried yet: ${notTried.joinToString { it.name }}"
             }
-        }
-        // My classes
-        AuthManager(requireContext()).currentUserId?.let { id ->
-            val classes = DatabaseHelper(requireContext()).getClassNamesForStudent(id)
-            if (classes.isNotEmpty()) lines += "🏫 My class: ${classes.joinToString()}"
         }
         val remaining = progress.totalLessons - progress.totalCompletedLessons
         if (remaining > 0) lines += "📖 $remaining lesson(s) left to complete."

@@ -27,6 +27,12 @@
     <!-- Profile -->
     <string name="title_create_profile">Create Your Profile</string>
     <string name="title_edit_profile">My Profile</string>
+    <string name="title_edit_profile_screen">Edit Profile</string>
+    <string name="btn_edit_profile">Edit Profile</string>
+    <string name="profile_account">Account details</string>
+    <string name="profile_classes">My classes</string>
+    <string name="profile_no_classes">You are not in any class yet. Your teacher will add you.</string>
+    <string name="profile_class_teacher">Teacher: %1$s</string>
     <string name="profile_welcome">Welcome, learner! 👋</string>
     <string name="profile_welcome_sub">Set up your student profile to start your learning quest.</string>
     <string name="choose_avatar">Choose your avatar</string>

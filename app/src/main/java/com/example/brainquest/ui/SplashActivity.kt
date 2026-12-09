@@ -29,7 +29,7 @@ class SplashActivity : AppCompatActivity() {
             AuthManager(this).isAdmin -> Intent(this, AdminActivity::class.java)
             AuthManager(this).currentUser?.role == Roles.TEACHER -> Intent(this, TeacherActivity::class.java)
             ProgressManager(this).hasProfile() -> Intent(this, MainActivity::class.java)
-            else -> Intent(this, ProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
+            else -> Intent(this, EditProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
         }
         startActivity(explicitIntent)
         finish()

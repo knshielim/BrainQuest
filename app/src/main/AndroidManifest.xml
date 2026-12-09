@@ -39,6 +39,11 @@
         <!-- Profile -->
         <activity
             android:name=".ui.ProfileActivity"
+            android:exported="false" />
+
+        <!-- Edit profile -->
+        <activity
+            android:name=".ui.EditProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

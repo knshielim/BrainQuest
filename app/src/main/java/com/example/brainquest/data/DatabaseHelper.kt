@@ -416,14 +416,15 @@ class DatabaseHelper(context: Context) :
     }
 
     // Student's classes
-    fun getClassNamesForStudent(studentId: Long): List<String> {
-        val list = arrayListOf<String>()
+    // Student's classes: class name and teacher name
+    fun getClassesForStudent(studentId: Long): List<Pair<String, String>> {
+        val list = arrayListOf<Pair<String, String>>()
         readableDatabase.rawQuery(
             """SELECT c.name, u.name FROM $TABLE_ENROLLMENTS e
                JOIN $TABLE_CLASSES c ON e.class_id = c.class_id
                JOIN $TABLE_USERS u ON c.teacher_id = u.user_id
                WHERE e.student_id = ? ORDER BY c.name""", arrayOf(studentId.toString())
-        ).use { cursor -> while (cursor.moveToNext()) list.add("${cursor.getString(0)} (${cursor.getString(1)})") }
+        ).use { cursor -> while (cursor.moveToNext()) list.add(cursor.getString(0) to cursor.getString(1)) }
         return list
     }
 

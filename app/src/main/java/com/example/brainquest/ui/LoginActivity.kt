@@ -76,7 +76,7 @@ class LoginActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.login_success, progress.firstName), Toast.LENGTH_SHORT).show()
             Intent(this, MainActivity::class.java)
         } else {
-            Intent(this, ProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
+            Intent(this, EditProfileActivity::class.java).putExtra(Extras.FIRST_RUN, true)
         }
         startActivity(explicitIntent)
         finish()
