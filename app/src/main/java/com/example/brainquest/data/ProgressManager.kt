@@ -239,6 +239,29 @@ class ProgressManager(context: Context, email: String? = null) {
             }
         }
 
+        // Save sample progress for another account (replaces any old progress, keeps the profile)
+        // Writes the file directly because the database is still being created
+        fun saveProgressFor(context: Context, email: String, lessons: Set<String>, quizzes: List<DemoQuiz>) {
+            context.getSharedPreferences(AuthManager.progressFileForEmail(email), Context.MODE_PRIVATE).edit {
+                putStringSet(KEY_LESSONS, lessons)
+                for ((subjectId, attempts) in quizzes.groupBy { it.subjectId }) {
+                    val best = attempts.maxOf { it.correct * 100 / it.total }
+                    putInt(KEY_BEST + subjectId, best)
+                    putInt(KEY_STARS + subjectId, starsFor(best))
+                    putInt(KEY_ATTEMPTS + subjectId, attempts.size)
+                }
+                putInt(KEY_QUIZZES, quizzes.size)
+                putInt(KEY_CORRECT, quizzes.sumOf { it.correct })
+                putInt(KEY_ANSWERED, quizzes.sumOf { it.total })
+                putInt(KEY_POINTS, quizzes.sumOf { it.points } + lessons.size * LESSON_POINTS)
+                // Newest first
+                putString(KEY_HISTORY, quizzes.sortedByDescending { it.timestamp }.joinToString(";") {
+                    val percent = it.correct * 100 / it.total
+                    "${it.subjectId}|$percent|${it.points}|${starsFor(percent)}|${it.timestamp}"
+                })
+            }
+        }
+
         fun starsFor(percent: Int): Int = when {
             percent >= 90 -> 3
             percent >= 70 -> 2

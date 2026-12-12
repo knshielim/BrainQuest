@@ -637,7 +637,7 @@ class DatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "brainquest.db"
-        const val DATABASE_VERSION = 10
+        const val DATABASE_VERSION = 12
         const val TABLE_USERS = "users"
         const val TABLE_SUBJECTS = "subjects"
         const val TABLE_LESSONS = "lessons"

@@ -636,6 +636,9 @@ object DemoData {
                 db.insert(DatabaseHelper.TABLE_EXERCISES, null, q)
             }
         }
+
+        // Sample progress, requests and messages
+        DemoActivity.addTo(db, context)
     }
 
     private fun addUser(db: SQLiteDatabase, name: String, role: String, password: String): Long {

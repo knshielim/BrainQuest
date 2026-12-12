@@ -280,7 +280,7 @@
     <string name="class_hint">Tap a student to see their scores, lessons and quiz history.</string>
     <string name="no_students_yet">No students yet. Tap Enrol Students to add them.</string>
     <string name="choose_students">Choose students to enrol</string>
-    <string name="no_students_to_enroll">Every student is already in this class. New students appear here after they sign up.</string>
+    <string name="no_students_to_enroll">Every student is already in this class. New studentskeisha appear here after they sign up.</string>
     <string name="enroll">Enrol</string>
     <string name="scores_by_subject">Scores by subject</string>
     <string name="recent_quizzes">Recent quizzes</string>
